@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { Sprout, Ruler } from 'lucide-react';
 import ParcelLandCover from '../components/ParcelLandCover';
+import MapBiomasCover from '../components/MapBiomasCover';
 import '../utils/mapRuntime';
 import '../assets/map-page.css';
 import { observarTamanoMapa } from '../utils/mapAccessibility';
@@ -191,7 +192,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
     if (labelsLayerRef.current) map.removeLayer(labelsLayerRef.current);
 
     // 2. Configurar capas base según el modo
-    if (mapMode === 'general' || mapMode === 'landcover') {
+    if (mapMode === 'general' || mapMode === 'landcover' || mapMode === 'mapbiomas') {
       // Modo General: Satélite Esri + Límites híbridos
       baseLayerRef.current = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: '© Esri Satellite',
@@ -199,7 +200,8 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
       }).addTo(map);
 
       labelsLayerRef.current = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19
+        maxZoom: 19,
+        zIndex: 10
       }).addTo(map);
 
       // Renderizar marcadores y contornos de polígonos para el Modo General
@@ -220,6 +222,8 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
         const marker = L.marker([lat, lng], { icon: customIcon, title: `Parcela ${textOr(c.nombre_parcela, 'sin nombre')}` });
         if (mapMode === 'landcover') {
           marker.on('click', () => map.fire('landcoverselect', { latlng: marker.getLatLng(), plotName: c.nombre_parcela }));
+        } else if (mapMode === 'mapbiomas') {
+          marker.on('click', () => map.fire('mapbiomassselect', { latlng: marker.getLatLng(), plotName: c.nombre_parcela }));
         } else {
           marker.bindPopup(popupHtml);
         }
@@ -234,11 +238,11 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
                 color: MAP_COLORS.sky,
                 weight: 2.5,
                 fillColor: MAP_COLORS.sky,
-                fillOpacity: mapMode === 'landcover' ? 0 : 0.2
+                fillOpacity: mapMode === 'landcover' ? 0 : mapMode === 'mapbiomas' ? 0.12 : 0.2
               },
-              interactive: mapMode !== 'landcover'
+              interactive: mapMode !== 'landcover' && mapMode !== 'mapbiomas'
             });
-            if (mapMode !== 'landcover') polygonLayer.bindPopup(popupHtml);
+            if (mapMode !== 'landcover' && mapMode !== 'mapbiomas') polygonLayer.bindPopup(popupHtml);
             markerGroup.addLayer(polygonLayer);
           } catch (err) {
             console.error("Error drawing geojson in general mode:", err);
@@ -383,6 +387,8 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
     setCultivoElegidoId(c.id);
     if (mapMode === 'landcover') {
       mapRef.current.fire('landcoverselect', { latlng: window.L.latLng(Number(c.latitud), Number(c.longitud)), plotName: c.nombre_parcela });
+    } else if (mapMode === 'mapbiomas') {
+      mapRef.current.fire('mapbiomassselect', { latlng: window.L.latLng(Number(c.latitud), Number(c.longitud)), plotName: c.nombre_parcela });
     }
     mapRef.current.flyTo([parseFloat(c.latitud), parseFloat(c.longitud)], 15, {
       duration: 1.5
@@ -429,6 +435,17 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
             <div className="map-legend-item">{swatch('map-legend-gradient', MAP_COLORS.forest)}<span>Sombreado del relieve</span></div>
           </div>
         );
+      case 'mapbiomas':
+        return (
+          <div className="map-legend" role="group" aria-label="Leyenda de uso del suelo y agua">
+            <p className="map-legend-title">Uso del suelo y agua</p>
+            <div className="map-legend-item">{swatch('map-legend-block', '#1f8d49')}<span>Formación forestal</span></div>
+            <div className="map-legend-item">{swatch('map-legend-block', '#d6bc74')}<span>Formación natural no forestal</span></div>
+            <div className="map-legend-item">{swatch('map-legend-block', '#ffefc3')}<span>Agropecuaria y silvicultura</span></div>
+            <div className="map-legend-item">{swatch('map-legend-block', '#d4271e')}<span>Área sin vegetación</span></div>
+            <div className="map-legend-item">{swatch('map-legend-block', '#2532e4')}<span>Cuerpo de agua</span></div>
+          </div>
+        );
       default:
         return null;
     }
@@ -438,6 +455,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
     switch (mapMode) {
       case 'general': return 'Vista satelital para ubicar tus parcelas y revisar sus linderos.';
       case 'landcover': return 'Clasificación satelital histórica por punto. Una zona agrícola puede incluir distintos cultivos.';
+      case 'mapbiomas': return 'Cobertura y uso del suelo de MapBiomas Ecuador (1985–2025, 30 m). Activa «Solo agua» para ubicar ríos, lagos, glaciares y acuicultura sobre la imagen satelital.';
       case 'weather_live': return 'Consulta temperatura, lluvia, humedad y viento en cualquier punto del mapa.';
       case 'productivity': return 'Colorea las parcelas según su superficie registrada. El rendimiento se estima en Rendimiento.';
       case 'terrain': return 'Mapa topográfico con curvas de nivel para interpretar el relieve de la zona.';
@@ -453,7 +471,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
   const plotsWithPh = geolocated.filter(plot => numberText(plot.ph, 1)).length;
 
   return (
-    <div className={mapMode === 'landcover' ? 'map-page-shell map-page-shell--cover' : 'map-page-shell'}>
+    <div className={mapMode === 'landcover' || mapMode === 'mapbiomas' ? 'map-page-shell map-page-shell--cover' : 'map-page-shell'}>
       <div className="map-page-heading">
         <div>
           <p className="map-eyebrow">Ubicación y terreno</p>
@@ -470,6 +488,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
           >
             <option value="general">Vista satelital</option>
             <option value="landcover">Cobertura del terreno · 2021</option>
+            <option value="mapbiomas">Uso del suelo y agua · MapBiomas</option>
             <option value="weather_live">Clima en vivo</option>
             <option value="productivity">Superficie y suelo</option>
             <option value="terrain">Relieve y terreno</option>
@@ -480,6 +499,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
       <div className="map-page-description-bar" aria-live="polite">{getModeDescription()}</div>
 
       {mapMode === 'landcover' && <ParcelLandCover mapRef={mapRef} />}
+      {mapMode === 'mapbiomas' && <MapBiomasCover mapRef={mapRef} />}
 
       {mapMode === 'weather_live' && (
         <div className="map-weather-guide">
