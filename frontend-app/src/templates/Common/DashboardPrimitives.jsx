@@ -1,3 +1,4 @@
+import { Info } from 'lucide-react';
 import '../../assets/rendimiento-dashboard.css';
 import '../../assets/dashboard-primitives.css';
 
@@ -20,7 +21,7 @@ export function DashboardMetric({ label, value, unit, detail, icon: Icon, featur
         <span>{qualifier.label}</span>
       </span> : <span className="ydp-metric-label-spacer" aria-hidden="true" />}
     </div>
-    <div className="ydp-metric-label">{Icon && <Icon size={18} aria-hidden="true" />}{onExplain ? <button type="button" className="dashboard-explain-title" aria-label={`Ver explicación de ${label}`} onClick={onExplain}>{label}</button> : <span>{label}</span>}</div>
+    <div className="ydp-metric-label">{Icon && <Icon size={18} aria-hidden="true" />}{onExplain ? <button type="button" className="dashboard-explain-title" aria-label={`Ver explicación de ${label}`} onClick={onExplain}>{label} <Info className="data-info-icon" size={14} aria-hidden="true" /></button> : <span>{label}</span>}</div>
     <div className="ydp-metric-window"><div className="ydp-metric-frame">
       <p className={`ydp-metric-value ${String(value ?? '').length > 9 ? 'ydp-metric-value--long' : ''}`}>{value ?? '—'}<small>{unit}</small></p>
       <p className="ydp-metric-detail">{detail}</p>
@@ -31,7 +32,6 @@ export function DashboardMetric({ label, value, unit, detail, icon: Icon, featur
       </div>
       <span className="ydp-metric-severity-caption">{severityAbsent ? 'Sin evaluación' : (severity.label ?? 'Referencia útil')}</span>
     </div>}
-    {onExplain && <span className="dashboard-explain-hint">Toca la tarjeta para entender este dato</span>}
   </article>;
 }
 
@@ -40,7 +40,7 @@ export function DashboardPanel({ title, subtitle, icon: Icon, action, className 
     <header className="ydp-panel-header">
       <div className="ydp-panel-heading">
         {Icon && <Icon size={17} aria-hidden="true" />}
-        <div><h2 aria-label={onExplain ? title : undefined}>{onExplain ? <button type="button" className="dashboard-explain-title" aria-label={`Ver explicación de ${title}`} onClick={onExplain}>{title}</button> : title}</h2>{subtitle && <p>{subtitle}</p>}{onExplain && <span className="dashboard-explain-hint">Toca el gráfico o la tarjeta para entenderlo</span>}</div>
+        <div><h2 aria-label={onExplain ? title : undefined}>{onExplain ? <button type="button" className="dashboard-explain-title" aria-label={`Ver explicación de ${title}`} onClick={onExplain}>{title} <Info className="data-info-icon" size={14} aria-hidden="true" /></button> : title}</h2>{subtitle && <p>{subtitle}</p>}</div>
       </div>
       {action}
     </header>

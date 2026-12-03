@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import Sidebar from './templates/Common/Sidebar';
 import { provinceFromLocation } from './utils/yieldDashboard';
 import Navbar from './templates/Common/Navbar';
@@ -40,7 +40,12 @@ export default function App() {
 
   // Estados del diseño (Layout)
   const [vistaActual, setVistaActual] = useState('yield');
-  const [registroCampoId, setRegistroCampoId] = useState(null);
+  const workspaceContent = useRef(null);
+  useLayoutEffect(() => {
+    workspaceContent.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [vistaActual]);
+  const [registroCampo, setRegistroCampo] = useState(null);
+  const abrirRegistroCampo = (id, grupo = null) => setRegistroCampo({ id, grupo });
   const [solicitudFecha, setSolicitudFecha] = useState(null);
   const [revisionMediciones, setRevisionMediciones] = useState(0);
   const [cultivos, setCultivos] = useState([]);
@@ -310,7 +315,7 @@ export default function App() {
       <Sidebar
         vistaActual={vistaActual}
         setVistaActual={destino => {
-          if (destino === 'campo') { setRegistroCampoId(cultivoElegidoId ?? cultivos[0]?.id ?? ''); return; }
+          if (destino === 'campo') { abrirRegistroCampo(cultivoElegidoId ?? cultivos[0]?.id ?? ''); return; }
           if (destino === 'asistente' && !chatOculto) { window.dispatchEvent(new Event('zeasys:abrir-chat')); return; }
           setVistaActual(destino);
         }}
@@ -350,6 +355,7 @@ export default function App() {
 
         <main
           id="workspace-content"
+          ref={workspaceContent}
           tabIndex={0}
           className="content-body"
           style={['map', 'cultivos'].includes(vistaActual) ? {
@@ -419,7 +425,7 @@ export default function App() {
               añoSeleccionado={añoSeleccionado}
               onNavigate={setVistaActual}
               onDashboardData={registrarClimate}
-              onAbrirRegistroCampo={() => setRegistroCampoId(cultivoElegidoId)}
+              onAbrirRegistroCampo={() => abrirRegistroCampo(cultivoElegidoId, 'observacion')}
               revisionMediciones={revisionMediciones}
             />
           )}
@@ -429,7 +435,7 @@ export default function App() {
               cultivoElegidoId={cultivoElegidoId}
               añoSeleccionado={añoSeleccionado}
               onNavigate={(destino, fechaSimulacion) => {
-                if (destino === 'cultivos' && fechaSimulacion === 'registro') setRegistroCampoId(cultivoElegidoId);
+                if (destino === 'cultivos' && fechaSimulacion === 'registro') abrirRegistroCampo(cultivoElegidoId);
                 if (destino === 'finance' && typeof fechaSimulacion === 'string') {
                   const añoSimulacion = Number(fechaSimulacion.slice(0, 4));
                   if (Number.isInteger(añoSimulacion) && añoSimulacion >= 2000 && añoSimulacion <= 2100) {
@@ -439,7 +445,7 @@ export default function App() {
                 setVistaActual(destino);
               }}
               onDashboardData={registrarYield}
-              onAbrirRegistroCampo={() => setRegistroCampoId(cultivoElegidoId)}
+              onAbrirRegistroCampo={() => abrirRegistroCampo(cultivoElegidoId)}
             />
           )}
           {vistaActual === 'finance' && (
@@ -476,13 +482,14 @@ export default function App() {
               recargarDatos={recargarDatos}
             />
           )}
-          {registroCampoId !== null && (
+          {registroCampo !== null && (
             <Suspense fallback={<PantallaCarga mensaje="Cargando registro…" />}>
               <RegistroCampo
                 cultivos={cultivos}
-                initialId={registroCampoId}
+                initialId={registroCampo.id}
+                grupoInicial={registroCampo.grupo}
                 onUpdated={(id) => { if (String(id) === String(cultivoElegidoId)) setRevisionMediciones(value => value + 1); }}
-                onClose={() => setRegistroCampoId(null)}
+                onClose={() => setRegistroCampo(null)}
               />
             </Suspense>
           )}
@@ -490,7 +497,7 @@ export default function App() {
           {vistaActual === 'cultivos' && (
             <Cultivos
               onCultivoChanged={handleCultivoChanged}
-              onAbrirRegistroCampo={() => setRegistroCampoId(cultivoElegidoId ?? cultivos[0]?.id ?? null)}
+              onAbrirRegistroCampo={() => abrirRegistroCampo(cultivoElegidoId ?? cultivos[0]?.id ?? null)}
               onboardingStep={onboardingStep}
               onNextOnboardingStep={(targetView) => handleNextOnboardingStep(2, targetView)}
             />
@@ -528,7 +535,7 @@ export default function App() {
           contextoDashboard={contextoDashboard}
           cultivoActivo={cultivoChatActivo}
           simulacion={simulacionChat}
-          onRegistrarObservacion={setRegistroCampoId}
+          onRegistrarObservacion={id => abrirRegistroCampo(id, 'observacion')}
           onSimularFecha={cultivoId => {
             setSolicitudFecha(prev => ({ cultivoId, numero: (prev?.numero ?? 0) + 1 }));
             setVistaActual('simular');

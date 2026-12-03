@@ -1,3 +1,4 @@
+import CreditoMeteorologico from './CreditoMeteorologico';
 import { ArrowLeft, ArrowUpRight, Check, Info, Sprout, CloudRain } from 'lucide-react';
 import { camposCultivo } from '../utils/fieldInputs';
 import { yieldFactors } from '../utils/yieldDashboard';
@@ -8,7 +9,7 @@ const format = (value, digits = 2) => number(value) === null ? 'No disponible' :
 const text = rec => (typeof rec === 'string' ? rec : rec?.texto ?? '').replace(/【[^】]*】/g, '').trim();
 
 function InputSource({ source, assumed }) {
-  if (!source) return <>Sin origen identificado</>;
+  if (!source) return <>Sin clasificar</>;
   let label = 'Dato de contexto';
   let kind = 'context';
   if (assumed || /referencia asumida|referencia geográfica asumida|predeterminado/i.test(source)) {
@@ -21,7 +22,7 @@ function InputSource({ source, assumed }) {
     label = 'Dato del escenario';
     kind = 'scenario';
   }
-  return <><strong className={`simulation-source simulation-source--${kind}`}>{label}</strong>{source}</>;
+  return <strong className={`simulation-source simulation-source--${kind}`}>{label}</strong>;
 }
 
 export default function ResultadoSimulacion({ result, parcela, areaSimulada, onEditar, onAnalisis, headingRef }) {
@@ -65,9 +66,9 @@ export default function ResultadoSimulacion({ result, parcela, areaSimulada, onE
         {evidence?.dataset_entrenamiento_sha256 && <p>Datos de entrenamiento · <code>{evidence.dataset_entrenamiento_sha256}</code></p>}
         {Object.entries(trace.referencias_sha256 ?? {}).map(([nombre,hash]) => <p key={nombre}>{nombre} · <code>{hash}</code></p>)}
       </details>}
-      <div className="simulation-data-scroll" role="region" aria-label="Datos utilizados en la simulación, tabla desplazable" tabIndex={0}><table><thead><tr><th scope="col">Variable</th><th scope="col">Valor utilizado</th><th scope="col">Origen</th></tr></thead><tbody>{Object.entries(entries).map(([key, value]) => <tr key={key}><th scope="row">{camposCultivo[key]?.label ?? yieldFactors[key] ?? key.replaceAll('_', ' ')}</th><td>{typeof value === 'number' ? format(value, 4) : String(value ?? 'No disponible')}</td><td><InputSource source={trace.fuentes?.[key]} assumed={assumptions.includes(key)} /></td></tr>)}</tbody></table></div>
+      <div className="simulation-data-scroll" role="region" aria-label="Datos utilizados en la simulación, tabla desplazable" tabIndex={0}><table><thead><tr><th scope="col">Variable</th><th scope="col">Valor utilizado</th><th scope="col">Tipo de dato</th></tr></thead><tbody>{Object.entries(entries).map(([key, value]) => <tr key={key}><th scope="row">{camposCultivo[key]?.label ?? yieldFactors[key] ?? key.replaceAll('_', ' ')}</th><td>{typeof value === 'number' ? format(value, 4) : String(value ?? 'No disponible')}</td><td><InputSource source={trace.fuentes?.[key]} assumed={assumptions.includes(key)} /></td></tr>)}</tbody></table></div>
       {trace.advertencias?.length > 0 && <ul className="simulation-observations">{trace.advertencias.map((warning, index) => <li key={index}>{warning}</li>)}</ul>}
-      {weather && weather.estado !== 'no_solicitado' && <section><h4>Referencia climática del periodo</h4>{weather.estado === 'periodo_pasado_consultado' ? <><p>{weather.inicio_consultado} a {weather.fin_consultado} · {weather.fuente}.</p><p>{weather.cobertura?.precipitation_complete ? `Lluvia acumulada en los días consultados: ${format(weather.resumen?.precipitacion_total_mm)} mm.` : 'La serie no está completa; no se presenta como un total del periodo.'}</p>{!weather.fin_del_ciclo_incluido && <p>La referencia no cubre todo el ciclo ni los días futuros.</p>}</> : <p>{({ sin_coordenadas: 'Faltan coordenadas de la parcela.', falta_fecha_siembra: 'Falta la fecha de siembra.', sin_dias_pasados_disponibles: 'El periodo todavía no tiene días pasados disponibles.', proveedor_no_disponible: 'El proveedor no respondió.' })[weather.estado] ?? 'Referencia no disponible.'}</p>}</section>}
+      {weather && weather.estado !== 'no_solicitado' && <section><h4>Referencia climática del periodo</h4>{weather.estado === 'periodo_pasado_consultado' ? <><p>{weather.inicio_consultado} a {weather.fin_consultado}. <CreditoMeteorologico /></p><p>{weather.cobertura?.precipitation_complete ? `Lluvia acumulada en los días consultados: ${format(weather.resumen?.precipitacion_total_mm)} mm.` : 'La serie no está completa; no se presenta como un total del periodo.'}</p>{!weather.fin_del_ciclo_incluido && <p>La referencia no cubre todo el ciclo ni los días futuros.</p>}</> : <p>{({ sin_coordenadas: 'Faltan coordenadas de la parcela.', falta_fecha_siembra: 'Falta la fecha de siembra.', sin_dias_pasados_disponibles: 'El periodo todavía no tiene días pasados disponibles.', proveedor_no_disponible: 'El proveedor no respondió.' })[weather.estado] ?? 'Referencia no disponible.'}</p>}</section>}
       <p className="simulation-small">R² de validación interna con las variables del CSV: {format(result.metricas_modelo?.r2)}. El error al planificar depende de cuáles pudiste aportar.</p>
     </div></details>
   </article>;

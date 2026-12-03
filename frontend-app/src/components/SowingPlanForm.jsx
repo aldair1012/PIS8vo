@@ -1,8 +1,10 @@
+import usePanelMotion from '../hooks/usePanelMotion';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Info } from 'lucide-react';
 import { parcelasService } from '../services/api';
 import { camposCultivo, editarPeriodo, errorPeriodo, periodoCultivo } from '../utils/fieldInputs';
 import { irrigationLabel, validateSowingPlan } from '../utils/sowingPlan';
+
 
 const fields={date:'sowing-plan-date',kind:'sowing-plan-kind',harvest:'sowing-plan-harvest',cycle:'sowing-plan-cycle',irrigation:'sowing-plan-water'};
 const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Guayaquil',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -16,6 +18,8 @@ export default function SowingPlanForm({ plot, suggestion, onSaved, onCancel }) 
   const [errors,setErrors]=useState({});
   const [serverError,setServerError]=useState('');
   const [usedSuggestion,setUsedSuggestion]=useState(false);
+  const formRef = useRef(null);
+  usePanelMotion(formRef);
   const errorRef=useRef(null), submitting=useRef(false);
   const updatePeriod = (field, value) => {
     const next = editarPeriodo(period, field, value);
@@ -45,7 +49,7 @@ export default function SowingPlanForm({ plot, suggestion, onSaved, onCancel }) 
   };
   const inlineError=field=>errors[field]&&<p className="sowing-field-error" id={`${fields[field]}-error`}>{errors[field]}</p>;
   const a11y=field=>({'aria-invalid':Boolean(errors[field]),'aria-describedby':[`${fields[field]}-hint`,errors[field]&&`${fields[field]}-error`].filter(Boolean).join(' ')});
-  return <form className="sowing-plan-form" aria-label="Editar planificación de la parcela" noValidate onSubmit={submit}>
+  return <form ref={formRef} className="sowing-plan-form" aria-label="Editar planificación de la parcela" noValidate onSubmit={submit}>
     <header><h3>Completa tu plan</h3><p>Guarda lo que ya sabes. Puedes dejar la duración y el riego pendientes si aún no los conoces.</p></header>
     {(Object.values(errors).some(Boolean)||serverError)&&<div ref={errorRef} className="sowing-form-errors" role="alert" tabIndex={-1}><strong>Revisa estos datos para continuar</strong>{serverError&&<p>{serverError}</p>}<ul>{Object.entries(errors).filter(([,message])=>message).map(([field,message])=><li key={field}><a href={`#${fields[field]}`} onClick={event=>{event.preventDefault();document.getElementById(fields[field])?.focus();}}>{message}</a></li>)}</ul></div>}
     {suggestion && suggestion.fromSimulation && !usedSuggestion && <div className="sowing-suggestion"><Info size={20} aria-hidden="true"/><div><p>Hay una fecha o duración usada en una simulación. Puedes copiarla y revisarla antes de guardar.</p><button type="button" className="sowing-secondary" disabled={saving} onClick={()=>{if(!date&&suggestion.start)setKind('prevista');setPeriod(periodoCultivo(date || suggestion.start, cycle || ((date || suggestion.start) === suggestion.start ? suggestion.cycle : '')));setUsedSuggestion(true);setErrors({});}}>Usar los datos de esa simulación</button></div></div>}
@@ -56,6 +60,7 @@ export default function SowingPlanForm({ plot, suggestion, onSaved, onCancel }) 
       <div><label htmlFor={fields.harvest}>Fecha prevista de cosecha</label><p id={`${fields.harvest}-hint`}>Completa dos de los tres datos: siembra, cosecha o duración. La siembra cuenta como día 1.</p><input id={fields.harvest} type="date" min={date || '2000-01-01'} value={end} disabled={saving} {...a11y('harvest')} onChange={event => updatePeriod('cosecha',event.target.value)}/>{inlineError('harvest')}</div>
       <div><label htmlFor={fields.cycle}>Duración del cultivo en días</label><p id={`${fields.cycle}-hint`}>Si ingresas las dos fechas, los días se calculan automáticamente. Puedes ajustar la duración para cambiar la cosecha prevista.</p><input id={fields.cycle} type="number" min="1" max="730" step="1" inputMode="numeric" value={cycle} disabled={saving} {...a11y('cycle')} onChange={event=>{updatePeriod('dias',event.target.value);}}/>{inlineError('cycle')}</div>
       <div><label htmlFor={fields.irrigation}>Agua o riego del cultivo</label><p id={`${fields.irrigation}-hint`}>Elige cómo recibirá agua tu maíz.</p><select id={fields.irrigation} value={irrigation} disabled={saving} {...a11y('irrigation')} onChange={event=>{setIrrigation(event.target.value);clear('irrigation');}}><option value="">Todavía no lo sé</option>{Object.keys(camposCultivo.riego_tipo.opciones).map(value=><option key={value} value={value}>{irrigationLabel(value)}</option>)}</select>{inlineError('irrigation')}</div>
+      <p className="sowing-source-note">Puedes registrar la etapa que observes en el cuaderno de campo, junto con su fecha.</p>
     </div>
     <div className="sowing-form-preview"><Check size={20} aria-hidden="true"/><p>{end?<>Con esa fecha y duración, el cultivo terminaría cerca del <strong>{new Date(`${end}T12:00:00`).toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'})}</strong>. Es una referencia para preparar la cosecha.</>:'Al guardar una fecha y la duración, podrás ver el fin aproximado del cultivo.'}</p></div>
     <div className="sowing-plan-actions"><button type="submit" className="ydp-primary-action" disabled={saving}>{saving?'Guardando tu plan…':'Guardar mi plan'}</button><button type="button" className="sowing-secondary" disabled={saving} onClick={onCancel}>Cancelar</button></div>

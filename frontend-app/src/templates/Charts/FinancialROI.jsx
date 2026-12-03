@@ -1,5 +1,5 @@
 import EChart from '../../components/EChart';
-import { chartPalette, getChartBase, getChartTooltip, getDashboardChartColors } from '../../utils/chartConfig';
+import { getChartBase, getChartTooltip, getDashboardChartColors } from '../../utils/chartConfig';
 import useTema from '../../hooks/useTema';
 
 const fmt = value => Number(value).toLocaleString('es-EC', { maximumFractionDigits: 2 });
@@ -26,7 +26,7 @@ export default function FinancialROI({ strategies = [] }) {
       axisLine: { show: false }, axisTick: { show: false },
       axisLabel: { color: theme.text, fontSize: 11, width: 105, overflow: 'break', interval: 0 } },
     series: [{ type: 'bar', barMaxWidth: 30, itemStyle: { borderRadius: [0, 6, 6, 0] },
-      data: rows.map((row, i) => ({ value: Number(row.roi), itemStyle: { color: chartPalette[i % chartPalette.length] } })),
+      data: rows.map((row, i) => ({ value: Number(row.roi), itemStyle: { color: theme.series[i % theme.series.length] } })),
     }],
   });
   return <EChart className="financial-roi chart-wrapper" style={{ minHeight: 340 }}

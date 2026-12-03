@@ -13,6 +13,7 @@ import './assets/campo-interior.css';
 import './assets/analytics-system.css';
 // Panel de estado agrícola de Clima: se carga tras clm-panel.css.
 import './assets/climate-status.css';
+import './assets/parcel-panel.css';
 
 class ErrorBoundary extends Component {
   constructor(props) {

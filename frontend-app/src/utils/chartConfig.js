@@ -1,17 +1,13 @@
-// Paleta de gráficos del espacio interno ZeaSys V5 — Seis colores base:
-// Petróleo (#345C50/#4D766A) como serie principal, Salvia (#7C9084/#88A092)
-// como secundaria, y Amarillo Maíz (#E9B949) exclusivamente para hitos puntuales.
-
-export const chartPalette = ['#345C50', '#7C9084', '#4D766A', '#88A092', '#E9B949', '#557B6E'];
+const lightSeries = ['#345C50', '#697F6B', '#426F7A', '#8A6432', '#93741E', '#596573'];
+const darkSeries = ['#A8CE91', '#87AD9B', '#89B9C4', '#D8AB81', '#E9C260', '#A9B6C9'];
 
 export function getDashboardChartColors(isLight = false) {
   return {
-    primary: isLight ? '#345C50' : '#4D766A',
-    leaf: isLight ? '#7C9084' : '#88A092',
-    maize: '#E9B949',
-    // El cielo era idéntico a la hoja: se diferencia con un tono más profundo
-    // de la misma rama salvia para que escenarios y referencias no se confundan.
-    sky: isLight ? '#557B6E' : '#7FA394',
+    series: isLight ? lightSeries : darkSeries,
+    primary: isLight ? lightSeries[0] : darkSeries[0],
+    leaf: isLight ? lightSeries[1] : darkSeries[1],
+    maize: isLight ? lightSeries[4] : darkSeries[4],
+    sky: isLight ? lightSeries[2] : darkSeries[2],
     risk: isLight ? '#a63b2e' : '#e5a379',
     text: isLight ? '#222523' : '#F3F1EB',
     muted: isLight ? 'rgba(34, 37, 35, 0.72)' : 'rgba(243, 241, 235, 0.72)',

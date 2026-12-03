@@ -16,15 +16,14 @@ abstract class ExplicadorConEvidencia implements ExplicadorInterface
         if ($definicion['tipo'] === 'grafico' || ($contexto['es_grafico'] ?? false)) return $this->grafico($contexto, $definicion);
         $evidencia = $this->evidencia($contexto, $definicion);
         if ($evidencia === null) return $this->ausente($contexto, $definicion);
-        [$valor, $origen, $unidad] = $evidencia;
+        [$valor, $metodo, $unidad] = $evidencia;
         $nombre = $contexto['nombre'] ?? $definicion['nombre'];
         $lectura = trim((string) $valor . ($unidad !== '' && !str_contains((string) $valor, $unidad) ? ' ' . $unidad : ''));
         $significado = "{$nombre}: {$lectura}. " . $definicion['definicion'];
-        $detalle = "Origen: {$origen}. " . $definicion['limite'];
+        $detalle = mb_strtoupper(mb_substr($metodo, 0, 1)) . mb_substr($metodo, 1) . '. ' . $definicion['limite'];
         $detalle .= $this->analisis($contexto, $valor);
-        if (($contexto['entrada']['fuente'] ?? '') !== '') $detalle .= ' Fuente declarada por la tarjeta: ' . $contexto['entrada']['fuente'] . '.';
         if (($contexto['entrada']['fecha_medicion'] ?? $contexto['entrada']['fecha'] ?? '') !== '') $detalle .= ' Fecha declarada: ' . ($contexto['entrada']['fecha_medicion'] ?? $contexto['entrada']['fecha']) . '.';
-        if (($contexto['rango_ideal'] ?? '') !== '') $detalle .= ' Referencia comunicada por la tarjeta: ' . $contexto['rango_ideal'] . '. Su aplicabilidad depende de la fuente y las condiciones.';
+        if (($contexto['rango_ideal'] ?? '') !== '') $detalle .= ' Referencia comunicada por la tarjeta: ' . $contexto['rango_ideal'] . '. Su aplicabilidad depende de las condiciones de la parcela.';
         return $this->secciones($significado, $detalle, $definicion['accion']);
     }
 
@@ -187,7 +186,7 @@ abstract class ExplicadorConEvidencia implements ExplicadorInterface
     private function ausente(array $c, array $d): array
     {
         $periodo = isset($c['entrada']['año']) ? ' para el año ' . $c['entrada']['año'] : '';
-        return $this->secciones('No hay un dato disponible de ' . $d['nombre'] . $periodo . '. ' . $d['definicion'], $d['limite'] . ' No se asignan valores, causas ni resultados económicos para completar la información ausente.', $d['accion'] . ' Aporta el dato y su fuente para obtener una interpretación cuantitativa.');
+        return $this->secciones('No hay un dato disponible de ' . $d['nombre'] . $periodo . '. ' . $d['definicion'], $d['limite'] . ' No se asignan valores, causas ni resultados económicos para completar la información ausente.', $d['accion'] . ' Aporta el dato y su fecha para obtener una interpretación cuantitativa.');
     }
 
     private function secciones(string $lectura, string $limites, string $seguimiento): array

@@ -19,6 +19,36 @@
 body:not(.light-theme) .zeasys-workspace { --an-eyebrow: var(--zs-secondary); }
 
 /* 1. Jerarquía editorial: índice, título y apoyo siempre con el mismo ritmo. */
+.zeasys-workspace :is(.data-view-header, .data-header-actions, .data-section-title) {
+  display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between;
+}
+.zeasys-workspace .data-view-header h1 { font-size:clamp(1.5rem,2.4vw,2rem); margin:0; line-height:1.15; }
+.zeasys-workspace .data-view-header p { margin:.35rem 0 0; color:var(--zs-muted); }
+.zeasys-workspace .data-section-title h2 { font-size:1.25rem; margin:0; }
+.zeasys-workspace .data-section-title { margin-block:1rem; }
+.zeasys-workspace .data-section-title a { display:inline-flex; align-items:center; min-height:44px; color:var(--zs-text); text-underline-offset:.2em; }
+.data-info-icon { vertical-align:middle; }
+.zeasys-workspace .data-note summary { min-height:44px; align-content:center; cursor:pointer; color:var(--zs-text); }
+.zeasys-workspace .ydp-record-link h2 { margin:0; font-size:1rem; }
+.zeasys-workspace .ydp-dashboard .ydp-metric:not(.ydp-metric--qualified):not(.ydp-metric--with-severity) { min-height:0; padding:14px 16px; }
+.zeasys-workspace .ydp-dashboard .ydp-metric:not(.ydp-metric--qualified) .ydp-metric-qualifier-zone:has(.ydp-metric-label-spacer) { display:none; }
+.zeasys-workspace .ydp-dashboard .ydp-metric:not(.ydp-metric--qualified) .ydp-metric-window { min-height:0; }
+.campaign-progress { display:grid; gap:.45rem; margin:1rem 0 0; }
+.campaign-progress figcaption { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem 1rem; }
+.campaign-progress figcaption span { color:var(--zs-muted); font-variant-numeric:tabular-nums; }
+.campaign-progress progress { width:100%; height:.65rem; accent-color:var(--an-eyebrow); }
+.campaign-scores dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:1px; background:var(--zs-border); border:1px solid var(--zs-border); border-radius:10px; overflow:hidden; }
+.campaign-scores dl > div { min-width:0; background:var(--zs-surface); padding:10px 12px; }
+.campaign-scores dt { color:var(--zs-muted); font-size:.85rem; }
+.campaign-scores dd { margin:.35rem 0 0; font-weight:650; font-variant-numeric:tabular-nums; }
+.zeasys-workspace .sowing-dashboard .sowing-campaign-summary { gap:12px; margin-top:14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
+.zeasys-workspace .sowing-dashboard .sowing-dates { gap:14px; padding:14px; }
+.zeasys-workspace .sowing-dashboard .sowing-date .sowing-date-value { margin:0; }
+@media (max-width:640px) {
+  .zeasys-workspace .sowing-dashboard .sowing-dates { grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); }
+  .zeasys-workspace .sowing-dashboard .sowing-date { display:grid; align-content:start; gap:4px; }
+  .zeasys-workspace .sowing-dashboard .sowing-date-icon { display:none; }
+}
 .zeasys-workspace :is(
   .dashboard-section-index, .ydp-eyebrow, .map-eyebrow,
   .settings-eyebrow, .simulation-eyebrow, .climate-heading .eyebrow

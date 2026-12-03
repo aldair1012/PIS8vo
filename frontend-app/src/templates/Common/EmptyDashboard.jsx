@@ -25,7 +25,7 @@ const CONFIG = {
     subtitulo: 'Para ver el análisis de riesgo estacional ENSO, temperatura del suelo y estrés hídrico, primero debes registrar una parcela con coordenadas GPS para obtener datos meteorológicos disponibles para esa ubicación.',
     pasos: [
       { num: '01', text: 'Registra una parcela con latitud y longitud exactas' },
-      { num: '02', text: 'El sistema consultará Open-Meteo y SoilGrids automáticamente' },
+      { num: '02', text: 'El sistema consultará el clima y el suelo automáticamente' },
       { num: '03', text: 'Consulta las condiciones y alertas disponibles para tu parcela' },
     ],
     accentColor: '#38bdf8',
@@ -61,7 +61,7 @@ const CONFIG = {
     subtitulo: 'Las métricas de precisión requieren comparar predicciones anteriores con cosechas observadas. Una simulación por sí sola no permite calcularlas.',
     pasos: [
       { num: '01', text: 'Registra parcelas y ejecuta simulaciones de cosecha' },
-      { num: '02', text: 'Registra las cosechas observadas y su procedencia para evaluar las predicciones' },
+      { num: '02', text: 'Registra el peso y la superficie de cada cosecha para evaluar las predicciones' },
       { num: '03', text: 'Consulta las métricas solo cuando exista una evaluación válida de las cosechas' },
     ],
     accentColor: '#34d399',

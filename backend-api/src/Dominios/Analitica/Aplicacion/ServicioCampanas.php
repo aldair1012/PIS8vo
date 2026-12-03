@@ -54,7 +54,7 @@ final class ServicioCampanas
         $kg = self::decimal($datos['produccion_seca_kg'] ?? null, 0, 1e9, 4, 'producción');
         $area = self::decimal($datos['area_cosechada_ha'] ?? null, 0.000001, 1e7, 6, 'superficie');
         $humedad = self::decimal($datos['humedad_grano_pct'] ?? null, 0, 99.99, 2, 'humedad del grano');
-        $fuente = self::texto($datos['fuente'] ?? null, 255, 'fuente');
+        $fuente = self::texto($datos['fuente'] ?? null, 255, 'identificación del registro');
         $pred = null;
         $comparable = false;
         if (($datos['simulacion_id'] ?? '') !== '') {
@@ -93,7 +93,7 @@ final class ServicioCampanas
         $this->repo->comprobarParcela($usuario, $parcela);
         $siembra = self::fecha($datos['fecha_siembra'] ?? null);
         $fecha = self::fecha($datos['fecha'] ?? null, $siembra);
-        $fuente = self::texto($datos['fuente'] ?? null, 255, 'fuente');
+        $fuente = self::texto($datos['fuente'] ?? null, 255, 'identificación del registro');
         $nota = ($datos['nota'] ?? '') !== '' ? self::texto($datos['nota'], 500, 'nota') : null;
         $ndvi = ($datos['ndvi'] ?? '') !== '' ? self::decimal($datos['ndvi'], -1, 1, 5, 'NDVI') : null;
         [$tipo, $binario] = self::leerAdjunto($archivo);

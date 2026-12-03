@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import usePanelMotion from '../hooks/usePanelMotion';
 import { dssService } from '../services/api';
 
 const fields = ['grano_seco_kg', 'biomasa_seca_kg', 'fecha_cosecha', 'capacidad_campo_pct', 'marchitez_pct', 'profundidad_cm', 'fecha_suelo', 'etapa', 'fecha_observacion', 'plaga', 'incidencia_pct'];
 const stages = [['VE', 'Emergencia'], ['V2-V8', 'Vegetativo V2–V8'], ['V9-VT', 'Vegetativo avanzado'], ['VT-R1', 'Floración / polinización'], ['R2-R5', 'Formación y llenado de grano'], ['R6', 'Madurez fisiológica']];
 
-export default function MedicionesRendimiento({ lote, registro, onSaved, defaultOpen = false }) {
+export default function MedicionesRendimiento({ lote, registro, onSaved, defaultOpen = false, grupoInicial }) {
+  const formId = useId();
+  const [group, setGroup] = useState(grupoInicial ?? 'todos');
+  const gridRef = useRef(null);
+  usePanelMotion(gridRef, group);
+  const observation = useRef(null);
+  useEffect(() => {
+    if (grupoInicial === 'observacion') observation.current?.focus({ preventScroll: true });
+  }, [grupoInicial]);
   const [values, setValues] = useState(() => Object.fromEntries(fields.map((field) => [field, registro?.datos?.[field] ?? ''])));
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState(null);
@@ -63,11 +72,22 @@ export default function MedicionesRendimiento({ lote, registro, onSaved, default
 
   return <details className="yd-source-details yd-field-record" open={defaultOpen || undefined}>
     <summary>Completar datos medidos de esta parcela<span>Cosecha · suelo · observaciones</span></summary>
-    <form onSubmit={save}>
-      <p>Registra únicamente mediciones que tengas. Cada grupo necesita sus valores y su fecha. Se guardan como datos declarados por el productor.</p>
+    <form onSubmit={save} onInvalidCapture={event => {
+      // Vuelve a mostrar el valor inválido si se editó antes de cambiar de grupo.
+      const field = event.target;
+      if (field.closest('fieldset[hidden]')) {
+        setGroup('todos');
+        requestAnimationFrame(() => field.focus());
+      }
+    }}>
       {futureSowing && <p className="yd-field-notice">Siembra programada: {String(lote.fecha_siembra).slice(0, 10)}. Las observaciones del cultivo y la cosecha se habilitan desde esa fecha; puedes registrar antes el análisis del suelo.</p>}
-      <div className="yd-measurement-grid">
-        <fieldset disabled={futureSowing || saving}>
+      <div className="measurement-filter" role="group" aria-label="Grupos de mediciones">
+        {[['todos', 'Todos'], ['cosecha', 'Cosecha'], ['suelo', 'Suelo'], ['observacion', 'Observación']].map(([key, label]) =>
+          <button key={key} type="button" aria-pressed={group === key} aria-controls={key === 'todos' ? formId : `${formId}-${key}`} onClick={() => setGroup(key)}>{label}</button>
+        )}
+      </div>
+      <div ref={gridRef} className="yd-measurement-grid" id={formId}>
+        <fieldset hidden={group !== 'todos' && group !== 'cosecha'} id={`${formId}-cosecha`} disabled={futureSowing || saving}>
           <legend>Índice de cosecha</legend>
           <p>Grano seco y biomasa aérea seca total de la misma muestra. La biomasa incluye el grano.</p>
           <a href="./offline.html" target="_blank" rel="noopener">Anotar cosecha sin conexión</a>
@@ -76,7 +96,7 @@ export default function MedicionesRendimiento({ lote, registro, onSaved, default
           {number('biomasa_seca_kg', 'Biomasa aérea seca total (kg)', 0.000001, 1e9, 'Ej.: 1850')}
           {date('fecha_cosecha', 'Fecha de cosecha / muestreo')}
         </fieldset>
-        <fieldset disabled={saving}>
+        <fieldset hidden={group !== 'todos' && group !== 'suelo'} id={`${formId}-suelo`} disabled={saving}>
           <legend>Capacidad de agua del suelo</legend>
           <p>Contenido volumétrico de agua del análisis del suelo y profundidad del perfil evaluado.</p>
           {number('capacidad_campo_pct', 'Capacidad de campo (% vol.)', 0, 100, 'Ej.: 32')}
@@ -84,7 +104,7 @@ export default function MedicionesRendimiento({ lote, registro, onSaved, default
           {number('profundidad_cm', 'Profundidad evaluada (cm)', 0.1, 200, 'Ej.: 30')}
           {date('fecha_suelo', 'Fecha del análisis')}
         </fieldset>
-        <fieldset disabled={futureSowing || saving}>
+        <fieldset hidden={group !== 'todos' && group !== 'observacion'} ref={observation} tabIndex={-1} id={`${formId}-observacion`} disabled={futureSowing || saving}>
           <legend>Observación del cultivo</legend>
           <label>Etapa observada<select name="etapa" value={values.etapa} onChange={change}><option value="">Sin observación</option>{stages.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
           <label>Plaga observada<input name="plaga" maxLength={150} value={values.plaga} placeholder="Ej.: Cogollero" onChange={change} /></label>

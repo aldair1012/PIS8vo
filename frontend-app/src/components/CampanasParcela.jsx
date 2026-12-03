@@ -94,7 +94,7 @@ function Registro({ observacion, parcela, simulaciones, simulacion, onSaved }) {
           {elegibles.map(s => <option key={s.id} value={s.id}>#{s.id} · {s.fecha.slice(0, 10)} · {s.version_modelo} · {fmt(s.area_simulada_ha)} ha</option>)}</select></label>
         <label className="campanas-check"><input type="checkbox" name="base_comparable" />Confirmo la misma superficie y base de humedad para incluir el par en las métricas.</label>
       </>}
-      <label>{observacion ? 'Fuente de la observación o escena NDVI' : 'Fuente del pesaje y del área'}<input type="text" name="fuente" maxLength={255} required placeholder={observacion ? 'Cuaderno, fecha de escena o informe' : 'Referencia del comprobante o cuaderno de campo'} /></label>
+      <label>{observacion ? 'Identificación del registro de campo' : 'Identificación del comprobante de pesaje y superficie'}<input type="text" name="fuente" maxLength={255} required placeholder={observacion ? 'Cuaderno, fecha de escena o informe' : 'Referencia del comprobante o cuaderno de campo'} /></label>
       <button type="submit" className="ydp-primary-action">{saving ? 'Guardando…' : observacion ? 'Guardar observación' : 'Guardar cosecha'}</button>
     </fieldset></form>
     {message && <p role={message.error ? 'alert' : 'status'}>{message.text}</p>}
@@ -123,19 +123,22 @@ export default function CampanasParcela({ parcela, simulaciones, simulacion }) {
       <Registro key={simulacion?.parcela_ejecucion?.fecha_siembra ?? parcela.fecha_siembra ?? 'sin-fecha'} parcela={parcela} simulaciones={simulaciones} simulacion={simulacion} onSaved={reload} />
       <Registro observacion parcela={parcela} simulaciones={simulaciones} simulacion={simulacion} onSaved={reload} />
       <h3>Predicción frente a cosecha</h3>
-      <p>Se incluyen cosechas con fuente declarada, superficie y base de humedad confirmadas. El sesgo positivo indica sobreestimación.</p>
       {!historial.metricas.length && <p>0 pares comparables. Aún no se puede medir el error ni la cobertura.</p>}
-      {historial.metricas.map(m => <p key={m.version_modelo}><strong>{m.version_modelo} · {m.n} {m.n === 1 ? 'par' : 'pares'}</strong><br />
-        MAE {fmt(m.mae)} t/ha · RMSE {fmt(m.rmse)} t/ha · Sesgo {fmt(m.sesgo)} t/ha<br />
-        {m.rangos ? `Cobertura observada: ${m.dentro}/${m.rangos} cosechas dentro del rango guardado (${fmt(100 * m.dentro / m.rangos)} %).` : 'Sin intervalos guardados para medir la cobertura.'}</p>)}
+      {historial.metricas.map(m => <section key={m.version_modelo} className="campaign-scores">
+        <h4>Modelo {m.version_modelo} · {m.n} {m.n === 1 ? 'par' : 'pares'}</h4>
+        <dl>{[['Error absoluto medio', m.mae], ['Error cuadrático medio (raíz)', m.rmse], ['Sesgo', m.sesgo]].map(([label, value]) =>
+          <div key={label}><dt>{label}</dt><dd>{value == null ? 'Sin dato' : fmt(value) + ' t/ha'}</dd></div>
+        )}<div><dt>Cosechas dentro del rango</dt><dd>{m.rangos ? `${m.dentro}/${m.rangos} · ${fmt(100 * m.dentro / m.rangos)} %` : 'Sin intervalos'}</dd></div></dl>
+      </section>)}
+      <details className="data-note"><summary>Cómo interpretar el error</summary><p>Se comparan predicciones y cosechas con pesaje, superficie y humedad registrados. Un sesgo positivo indica sobreestimación. La cobertura cuenta cuántas cosechas quedaron dentro del rango guardado.</p></details>
       <Bandas cosechas={historial.cosechas} simulacion={simulacion} />
       <Seguimiento historial={historial} simulacion={simulacion} />
       {campanas.map(siembra => {
         const cosecha = historial.cosechas.find(c => c.fecha_siembra === siembra);
         return <details className="campanas-registro" key={siembra}><summary>Campaña sembrada el {siembra}{cosecha && ` · ${fmt(cosecha.observado_t_ha)} t/ha`}</summary>
-          {cosecha && <p><strong>Cosecha del {cosecha.fecha_cosecha}</strong><br />{fmt(cosecha.produccion_seca_kg)} kg en {fmt(cosecha.area_cosechada_ha)} ha · Humedad {fmt(cosecha.humedad_grano_pct)} % · Fuente: {cosecha.fuente}<br />
+          {cosecha && <p><strong>Cosecha del {cosecha.fecha_cosecha}</strong><br />{fmt(cosecha.produccion_seca_kg)} kg en {fmt(cosecha.area_cosechada_ha)} ha · Humedad {fmt(cosecha.humedad_grano_pct)} %<br />
             {cosecha.prediccion ? `Simulación #${cosecha.prediccion.id} del ${cosecha.prediccion.fecha} · ${cosecha.prediccion.version_modelo} · ${fmt(cosecha.prediccion.rendimiento_t_ha)} t/ha. ${cosecha.base_comparable ? 'Incluida en las métricas.' : 'Comparabilidad pendiente.'}` : 'Sin predicción emparejada.'}</p>}
-          {historial.observaciones.filter(obs => obs.fecha_siembra === siembra).map(obs => <p key={obs.id}><strong>{obs.fecha}</strong>{obs.ndvi != null && ` · NDVI ${fmt(obs.ndvi)}`}{obs.nota && ` · ${obs.nota}`}<br />Fuente: {obs.fuente} · Registrada el {obs.registrado_en}
+          {historial.observaciones.filter(obs => obs.fecha_siembra === siembra).map(obs => <p key={obs.id}><strong>{obs.fecha}</strong>{obs.ndvi != null && ` · NDVI ${fmt(obs.ndvi)}`}{obs.nota && ` · ${obs.nota}`}<br />Registrada el {obs.registrado_en}
             {obs.adjunto_tipo && <> · <a href={dssService.adjuntoCampana(obs.id)} download>Descargar {obs.adjunto_tipo.startsWith('image/') ? 'foto' : 'audio'}</a></>}</p>)}
         </details>;
       })}

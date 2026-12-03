@@ -140,6 +140,37 @@ test('los percentiles ausentes se explican como ausencia, sin inventar ceros', a
   await expect(info).not.toContainText('P10: 0');
 });
 
+test('cada KPI de tres lecturas rota y el puntero pausa sólo la tarjeta señalada', async ({ page }) => {
+  await prepare(page, { view: 'Rendimiento' });
+  await page.clock.install();
+  await page.route('**/api/financiero?*', route => route.fulfill({ json: {
+    costo_total: 120,
+    kpis: { margen_neto: 100, ingreso_bruto: 220, margen_bruto: 130, costos_fijos: 20, roi: 12, ganancia_por_dolar: 0.12 },
+  } }));
+  await page.getByRole('button', { name: 'Finanzas', exact: true }).click();
+  const cards = page.locator('#finanzas-indicadores .kpi-card');
+  const first = cards.nth(0);
+  const second = cards.nth(1);
+  const two = cards.nth(2);
+  await expect(first.locator('.kpi-dot')).toHaveCount(3);
+  await expect(second.locator('.kpi-dot')).toHaveCount(3);
+  await expect(two.locator('.kpi-dot')).toHaveCount(2);
+  await first.hover();
+  await page.clock.fastForward(8100);
+  await expect(first.locator('.kpi-switcher')).toContainText('1 / 3');
+  await expect(second.locator('.kpi-switcher')).toContainText('2 / 3');
+  await second.hover();
+  await page.clock.fastForward(8100);
+  await expect(first.locator('.kpi-switcher')).toContainText('2 / 3');
+  await expect(second.locator('.kpi-switcher')).toContainText('2 / 3');
+  await expect(two.locator('.kpi-switcher')).toContainText('1 / 2');
+  await first.locator('.kpi-dot').nth(2).click();
+  await expect(first.locator('.kpi-switcher')).toContainText('3 / 3');
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(8100);
+  await expect(first.locator('.kpi-switcher')).toContainText('1 / 3');
+});
+
 test('las tarjetas financieras conservan la explicación directa sin un botón adicional', async ({ page }) => {
   const sent = [];
   await prepare(page, { view: 'Rendimiento', handler: route => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { que_significa: 'Ingreso menos los costos configurados.' } }); } });
@@ -148,6 +179,9 @@ test('las tarjetas financieras conservan la explicación directa sin un botón a
   await expect(page.getByRole('img', { name: /Semillas.*100/ }).locator('canvas')).toBeAttached();
   await expect(page.getByRole('img', { name: /Base.*-5/ }).locator('canvas')).toBeAttached();
   const trigger = page.getByRole('button', { name: 'Ver explicación de Margen neto estimado', exact: true });
+  const budget = page.locator('#presupuesto-parcela');
+  await expect(page.getByRole('link', { name: 'Editar presupuesto' })).toHaveAttribute('href', '#presupuesto-parcela');
+  expect(await trigger.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(await budget.evaluate(el => el.getBoundingClientRect().top));
   await expect(trigger).toBeVisible();
   await expect(page.locator('.kpi-explain-action')).toHaveCount(0);
   await trigger.focus(); await page.keyboard.press('Enter');

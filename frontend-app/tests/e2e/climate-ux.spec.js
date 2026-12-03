@@ -22,6 +22,9 @@ async function prepare(page, { width = 1440, theme = 'light', payload = climateD
 }
 for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) test(`Clima claro y sin desbordamiento ${width}px ${theme}`, async ({ page }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message)); await prepare(page, { width, theme });
+  const firstPanel = page.locator('.climate-page > section').first();
+  await expect(firstPanel).toHaveAccessibleName('Estado del clima y del cultivo');
+  await expect(firstPanel.getByRole('heading', { name: 'Estado del clima y del cultivo' })).toBeInViewport();
   await expect(page.locator('.climate-day')).toHaveCount(7);
   await expect(page.locator('.climate-week-summary')).toContainText('21 mm previstos');
   await expect(page.locator('.climate-crop-grid')).toContainText('Vegetativo V2–V8');
@@ -39,11 +42,31 @@ for (const width of [375, 768, 1440]) for (const theme of ['light', 'dark']) tes
   }
   expect(errors).toEqual([]);
 });
+test('el panel de estado del cultivo cambia con el tema y conserva las lecturas', async ({ page }) => {
+  await prepare(page);
+  const panel = page.getByRole('region', { name: 'Estado del clima y del cultivo' });
+  const reading = panel.locator('.climate-status-value').first();
+  const original = await reading.innerText();
+  const background = () => panel.evaluate(node => getComputedStyle(node).backgroundColor);
+  const light = await background();
+  await page.getByRole('button', { name: 'Activar modo oscuro' }).click();
+  await expect.poll(background).not.toBe(light);
+  await expect(reading).toHaveText(original, { useInnerText: true });
+  await page.getByRole('button', { name: 'Activar modo claro' }).click();
+  await expect.poll(background).toBe(light);
+});
+
 test('un día sin dato no se convierte en lluvia cero y los gráficos muestran tabla y períodos', async ({ page }) => {
-  const payload = structuredClone(climateData); payload.pronostico_7d[2].precipitacion_mm = null;
+  const payload = structuredClone(climateData);
+  payload.pronostico_7d[2].precipitacion_mm = null;
+  payload.clima_hoy.actual.precipitacion_mm = 0;
+  payload.clima_hoy.actual.humedad_relativa_pct = null;
   await prepare(page, { payload }); await expect(page.locator('.climate-week-summary')).toContainText('Pronóstico parcial');
   await page.getByText('Ver datos del gráfico en una tabla', { exact: true }).click();
   await expect(page.locator('.climate-page tbody')).toContainText('Sin dato');
+  const currentReadings = page.locator('.climate-now-details');
+  await expect(currentReadings.getByRole('button', { name: /Precipitación/ }).locator('strong')).toHaveText('0 mm');
+  await expect(currentReadings.getByRole('button', { name: /Humedad del aire/ }).locator('strong')).toHaveText('Sin dato');
   await page.getByRole('button', { name: 'Últimos 12 meses', exact: true }).click();
   await expect(page.locator('.climate-page tbody')).toContainText('2026-10'); await expect(page.locator('.climate-page tbody')).toContainText('Sin dato');
   await page.getByRole('button', { name: 'Temperatura', exact: true }).click(); await expect(page.getByRole('columnheader', { name: 'Temperatura media (°C)', exact: true })).toBeVisible();
@@ -67,6 +90,11 @@ test('el tiempo actual no se sustituye por un promedio y el registro de campo es
   await expect(page.locator('.climate-now')).toContainText('El proveedor no entregó'); await expect(page.locator('.climate-now')).not.toContainText('999');
   await page.getByRole('button', { name: 'Registrar observación', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Registro de campo', exact: true })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Registro de campo' });
+  await expect(dialog.getByRole('group', { name: 'Observación del cultivo' })).toBeFocused();
+  await expect(dialog.getByRole('group', { name: 'Capacidad de agua del suelo' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Suelo', exact: true }).click();
+  await expect(dialog.getByRole('group', { name: 'Capacidad de agua del suelo' })).toBeVisible();
 });
 test('la respuesta de otra parcela no se presenta como clima propio', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });

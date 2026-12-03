@@ -101,10 +101,10 @@ test('el selector incluye años guardados aunque no coincidan con la fecha de si
   await expect.poll(()=>requestedYear).toBe('2001');
 });
 
-test('las fuentes de la guía se pueden consultar sin fabricar una cosecha regional',async({page})=>{
+test('la guía muestra las fechas de siembra sin bibliografía',async({page})=>{
   await prepare(page);
   const fuentes = page.locator('details').filter({has:page.getByText('Ver fuentes y alcance de esta guía',{exact:true})});
-  await fuentes.locator(':scope > summary').click();await expect(fuentes).toContainText('Invierno 2022');await expect(page.locator('.ag-calendar')).not.toContainText('Cosecha de referencia');
+  await expect(fuentes).toHaveCount(0);await expect(page.locator('.ag-calendar-month-detail')).toBeVisible();await expect(page.locator('.sowing-dashboard')).not.toContainText('Cosecha de referencia');
 });
 
 test('sin catálogo se utiliza la fecha registrada de la parcela y se explica que falta un fin de ciclo',async({page})=>{
@@ -161,6 +161,6 @@ test('compara el calendario de dos siembras sin modificar el plan', async ({ pag
   await comparison.locator(':scope > summary').click();
   await comparison.getByLabel('Fecha de siembra 1').fill('2027-02-28');
   await comparison.getByLabel('Fecha de siembra 2').fill('2027-03-14');
-  await expect(comparison.locator('section').first()).toContainText('Mes mencionado en la guía');
+  await expect(comparison.locator('section').first()).toContainText('Dentro de la ventana de siembra');
   await expect(comparison.locator('section').filter({has:page.getByLabel('Fecha de siembra 2')})).toContainText('Mes sin ventana documentada');
 });

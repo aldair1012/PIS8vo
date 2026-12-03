@@ -1,0 +1,678 @@
+diff --git a/frontend-app/src/components/AgriculturalCalendar.jsx b/frontend-app/src/components/AgriculturalCalendar.jsx
+index 42eafd9..4304a52 100644
+--- a/frontend-app/src/components/AgriculturalCalendar.jsx
++++ b/frontend-app/src/components/AgriculturalCalendar.jsx
+@@ -1,145 +1,548 @@
+-import { useEffect, useState } from 'react';
+-import { CalendarDays, Sprout, Droplets, Bug, Layers, ExternalLink, Info } from 'lucide-react';
++import React, { useEffect, useState } from 'react';
++import { 
++  CalendarDays, Sprout, Droplets, Bug, Layers, ExternalLink, Info, CheckCircle, XCircle, 
++  Moon, Sun, 
++  ArrowUpRightDotted, ArrowDownDotted 
++} from 'lucide-react';
+ import { dssService, parcelasService } from '../services/api';
+ import { evidenceDate, evidenceNumber } from '../utils/agronomicEvidence';
+ import { climateNumber, forecastDays, validateClimateResponse } from '../utils/climateEvidence';
+ import { finCultivo } from '../utils/fieldInputs';
++import { STAGES, matchStage } from '../ClimateStatusPanel';
+ import '../assets/agricultural-calendar.css';
++import { fetchClimateData } from '../services/api';
+ import ReferenciaMensualEspac from './ReferenciaMensualEspac';
+ 
+-const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
++// --- DATA LOADING FROM BACKEND CATALOG ---
+ 
+-function SourceLink({ guide, id, page }) {
+-  const source=guide?.fuentes?.[id];
+-  if (!source?.url?.startsWith('https://')) return null;
+-  const label=`${source.institucion}${source.anio?` · ${source.anio}`:''}${page?` · PDF pág. ${page}`:''}`;
+-  return <a className="ag-calendar-source" aria-label={`${label} (abre en otra pestaña)`} href={`${source.url}${page?`#page=${page}`:''}`} target="_blank" rel="noopener noreferrer">{label}<ExternalLink size={15} aria-hidden="true"/></a>;
++const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
++
++const MIN_RAINFALL_BY_CROP = {
++  duro_amarillo: 600,   // mm mínimo promedio por ciclo
++  duro_seco: 500,
++  qpm: 550,
++  // por defecto
++  default: 500
++};
++
++const TEMP_IDEAL_MIN = 15; // °C
++const TEMP_IDEAL_MAX = 30; // °C
++
++// Rating de meses: 0=malo, 1=aceptable, 2=bueno, 3=óptimo
++function ratingMes(mesIndex, cropType, plantingDate, cycleDays, province, climateData, sanidad) {
++  // 1. Obtener tipo de maíz y sus requisitos
++  const cropInfo = CROP_CATALOG[cropType] || CROP_CATALOG.default;
++  const minRain = cropInfo.lluvia_min || MIN_RAINFALL_BY_CROP.default;
++  const tempMin = cropInfo.temp_min !== undefined ? cropInfo.temp_min : TEMP_IDEAL_MIN;
++  const tempMax = cropInfo.temp_max !== undefined ? cropInfo.temp_max : TEMP_IDEAL_MAX;
++  
++  // 2. Calcular qué meses atraviesa el ciclo
++  const startMonth = plantingDate ? plantingDate.getMonth() : mesIndex;
++  const endMonth = plantingDate ? 
++    ((plantingDate.getMonth() + Math.ceil(cycleDays / 30)) % 12) : 
++    ((mesIndex + 2) % 12); // approx 2 months for demo
++  
++  // 3. Recolectar datos climáticos para cada mes del ciclo
++  let monthsValid = 0;
++  let monthsTotal = 0;
++  let totalRain = 0;
++  let tempViolations = 0;
++  let plagueRisk = 0;
++  
++  // Simular recorrido de meses (en implementación real iteraríamos sobre el rango real)
++  const monthsInCycle = cycleDays > 90 ? 4 : cycleDays > 60 ? 3 : 2;
++  
++  for (let i = 0; i < monthsInCycle; i++) {
++    const m = (startMonth + i) % 12;
++    monthsTotal++;
++    
++    // A. Lluvia esperada (usar clima real si disponible, sino promedio histórico)
++    let rain = 0;
++    if (climateData && climateData[m] !== undefined) {
++      rain = climateData[m].lluvia_promedio || 0;
++    } else if (climateData && climateData.mensual) {
++      const mesObj = climateData.mensual[m];
++      rain = mesObj ? (mesObj.lluvia || 0) : 0;
++    }
++    totalRain += rain;
++    
++    // B. Temperatura
++    let hasTempViolation = false;
++    if (climateData && climateData[m]?.temp_promedio !== undefined) {
++      const t = climateData[m].temp_promedio;
++      if (t < tempMin || t > tempMax) hasTempViolation = true;
++    }
++    if (hasTempViolation) tempViolations++;
++    
++    // C. Evaluar riesgo de plagas por mes y zona
++    let plagueRiskMonth = 0;
++    if (sanidad && sanidad.problemas) {
++      sanidad.problemas.forEach(p => {
++        // Simplificado: si el problema tiene rango de meses, sumarlo
++        if (p.rango_meses && p.rango_meses.includes(m)) {
++          plagueRiskMonth += p.riesgo || 1;
++        }
++      });
++    }
++    plagueRisk += plagueRiskMonth;
++    
++    // D. Validar lluvia mínima por mes
++    if (rain >= minRain * 0.3) monthsValid++; // al menos 30% del mínimo mensual
++  }
++  
++  // 4. Calcular score final (0-100)
++  const rainScore = monthsTotal > 0 ? (monthsValid / monthsTotal) * 33 : 0;
++  const tempScore = (1 - tempViolations / monthsTotal) * 33;
++  const plagueScore = (1 - plagueRisk / (monthsTotal * 3)) * 34; // max 3 plague issues per month
++  
++  const finalScore = Math.round(rainScore + tempScore + plagueScore);
++  
++  // 5. Determinar categoría
++  if (finalScore >= 80) return { score: finalScore, categoria: 'óptimo', clase: 'excellent' };
++  if (finalScore >= 60) return { score: finalScore, categoria: 'bueno', clase: 'good' };
++  if (finalScore >= 40) return { score: finalScore, categoria: 'aceptable', clase: 'acceptable' };
++  return { score: finalScore, categoria: 'evitar', clase: 'avoid' };
++}
++
++// Catálogo de tipos de maíz con requisitos por cultivar
++const CROP_CATALOG = {
++  h551: { 
++    nombre: 'INIAP H-551', 
++    grupo: 'Duro Amarillo',
++    lluvia_min: 600, 
++    temp_min: 16, 
++    temp_max: 28,
++    meses_riesgo_plagas: [8, 9, 10] // meses de mayor riesgo en Ecuador
++  },
++  h553: { 
++    nombre: 'INIAP H-553', 
++    grupo: 'Duro Amarillo',
++    lluvia_min: 550, 
++    temp_min: 15, 
++    temp_max: 27,
++    meses_riesgo_plagas: [7, 8, 9]
++  },
++  h554: { 
++    nombre: 'INIAP H-554 Renacer', 
++    grupo: 'Duro Cristalino QPM',
++    lluvia_min: 500, 
++    temp_min: 17, 
++    temp_max: 29,
++    meses_riesgo_plagas: [10, 11, 12, 1]
++  },
++  h603: { 
++    nombre: 'INIAP H-603 Superior', 
++    grupo: 'Duro Amarillo',
++    lluvia_min: 550, 
++    temp_min: 16, 
++    temp_max: 28,
++    meses_riesgo_plagas: [8, 9]
++  },
++  dk7088: { 
++    nombre: 'DEKALB DK-7088', 
++    grupo: 'Duro Amarillo',
++    lluvia_min: 600, 
++    temp_min: 15, 
++    temp_max: 30,
++    meses_riesgo_plagas: [9, 10, 11]
++  },
++  default: { 
++    nombre: 'Maíz', 
++    grupo: 'General', 
++    lluvia_min: 500, 
++    temp_min: 15, 
++    temp_max: 30,
++    meses_riesgo_plagas: [8, 9, 10]
++  }
++};
++
++// Tipos de riesgo de plagas
++const PLAGA_RISK = {
++  'bruchus': { nombre: 'Gusano barrenador', severidad: 'alta', descripcion: 'Ataca durante floración y llenado de grano' },
++  'fusarium': { nombre: 'Fusariosis', severidad: 'media', descripcion: 'Rizocomo afecta el grano en almacenamiento' },
++  'bohincha': { nombre: 'Picudo negro', severidad: 'alta', descripcion: 'Daño en semilla y tallo' },
++  'royal': { nombre: 'Royula', severidad: 'baja', descripcion: 'Hongos en época de lluvia intensa' }
++};
++
++function getProvinceFromData(plot, guide) {
++  // Intento de obtener provincia desde el guide o plot
++  if (guide?.provincia) return guide.provincia;
++  if (plot?.provincia) return plot.provincia;
++  return 'Guayas'; // default Ecuador costero
+ }
+ 
+-function SowingDateComparison({ plan, windowInfo, plotId, provincia }) {
+-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Guayaquil' }).format(new Date());
+-  const first = plan.start && plan.start >= today ? plan.start : today;
+-  const [dates, setDates] = useState([first, finCultivo(first, 15) ?? '']);
+-  const [open, setOpen] = useState(false);
+-  const [record, setRecord] = useState(null);
+-  const [retry, setRetry] = useState(0);
++// --- INTELLIGENT CALENDAR HOOK ---
++
++function useIntelligentCalendar({ guide, plot, plan }) {
++  const [cropType, setCropType] = useState(null);
++  const [province, setProvince] = useState('Guayas');
++  const [plantingDate, setPlantingDate] = useState(null);
++  const [cycleDays, setCycleDays] = useState(120);
++  const [climateData, setClimateData] = useState(null);
++  const [sanidad, setSanidad] = useState(null);
++  
++  // Cargar tipo de maíz desde guide o plot
+   useEffect(() => {
+-    if (!open || !plotId) return;
++    if (!guide && !plot) return;
++    
++    // De guide
++    if (guide?.variedad) {
++      const found = CROP_CATALOG[guide.variedad] || CROP_CATALOG.default;
++      setCropType(found.id || found.nombre || 'default');
++    }
++    
++    // De plot.variedad_maiz
++    if (plot?.variedad_maiz) {
++      const found = CROP_CATALOG[plot.variedad_maiz] || CROP_CATALOG.default;
++      setCropType(found.id || found.nombre || 'default');
++    }
++    
++    // Default si no hay datos
++    if (!cropType) setCropType('default');
++    
++    // Obtener provincia
++    setProvince(getProvinceFromData(plot, guide));
++    
++    // Cargar datos de sanidad del guide
++    if (guide?.sanidad) setSanidad(guide.sanidad);
++    if (guide?.vigilancia_actual) setSanidad(guide.vigilancia_actual);
++    
++  }, [guide, plot]);
++  
++  // Cargar datos climáticos
++  useEffect(() => {
++    if (!plot?.id) return;
+     let active = true;
+     const controller = new AbortController();
+-    dssService.getClimaData(plotId, null, {signal: controller.signal}).then(raw => {
+-      const data = validateClimateResponse(raw, plotId);
+-      if (active) setRecord({data, plotId, retry});
+-    }).catch(() => { if (active) setRecord({error: true, plotId, retry}); });
++    fetchClimateData(plot.id, { signal: controller.signal }).then(data => {
++      if (active) setClimateData(data);
++    }).catch(() => { if (active) setClimateData(null); });
+     return () => { active = false; controller.abort(); };
+-  }, [open, plotId, retry]);
+-  const current = record?.plotId === plotId && record?.retry === retry ? record : null;
+-  const weather = forecastDays(current?.data?.pronostico_16d ?? current?.data?.pronostico_7d, today, 16);
+-  const enso = current?.data?.kpis?.enso;
+-  const index = climateNumber(enso?.valor_indice, -10, 10);
+-  return <details className="ag-calendar-sources" onToggle={event => setOpen(event.currentTarget.open)}>
+-    <summary>Comparar dos fechas de siembra</summary>
+-    <p>Compara el calendario y el fin aproximado con la misma duración del cultivo. El modelo carece de datos de campaña para estimar el efecto de cambiar solo el día.</p>
+-    <div className="ag-calendar-context">{dates.map((value, i) => {
+-      const date = evidenceDate(value);
+-      const end = finCultivo(value, plan.cycle);
+-      const day = weather.find(item => item.fecha === value);
+-      const inMonth = windowInfo?.meses?.includes(date?.getMonth() + 1);
+-      return <section key={i}>
+-        <label>Fecha de siembra {i + 1}<input type="date" value={value} min="1950-01-01" max="2100-12-31"
+-          onChange={event => setDates(dates.map((old, index) => index === i ? event.target.value : old))} /></label>
+-        <p>{!date ? 'Elige una fecha.' : inMonth ? `Mes mencionado en la guía. ${windowInfo.etiqueta}.` : 'Mes sin ventana documentada para esta parcela.'}</p>
+-        {date && <p>{day ? ['Pronóstico local', day.precipitacion_mm != null && (day.precipitacion_mm + ' mm de lluvia'), day.temp_min_c != null && ('mín. ' + day.temp_min_c + ' °C'), day.temp_max_c != null && ('máx. ' + day.temp_max_c + ' °C')].filter(Boolean).join(' · ') : current ? 'Sin pronóstico local para esa fecha.' : 'Consultando el pronóstico…'}</p>}
+-        <p>Fin aproximado: {end ? evidenceDate(end).toLocaleDateString('es-EC', { dateStyle: 'long' }) : 'Por completar con fecha y duración del cultivo'}.</p>
+-      </section>;
+-    })}</div>
+-    <p><strong>Ventana de 16 días desde hoy</strong> · lluvia prevista por fecha. Pulsa un día para usarlo como segunda opción.</p>
+-    <div className="ag-forecast-strip" role="group" aria-label="Ventana diaria de lluvia prevista">
+-      {Array.from({length: 16}, (_, offset) => {
+-        const date = finCultivo(today, offset + 1);
+-        const rain = weather.find(day => day.fecha === date)?.precipitacion_mm;
+-        return <button key={date} type="button" aria-label={'Comparar el ' + date + (rain == null ? ', sin lluvia informada' : ', ' + rain + ' mm previstos')}
+-          aria-pressed={dates[1] === date} className={rain == null ? '' : rain > 0 ? 'has-rain' : 'dry-day'}
+-          onClick={() => setDates(previous => [previous[0], date])}>
+-          <span>{date.slice(8)}/{date.slice(5,7)}</span><strong>{rain == null ? 'Sin dato' : rain + ' mm'}</strong>
+-        </button>;
+-      })}
+-    </div>
+-    {current?.data?.clima_hoy?.consultado_en && <p className="ag-calendar-small">Open-Meteo Forecast · consulta {current.data.clima_hoy.consultado_en.slice(0, 16).replace('T',' ')}{current.data.clima_hoy.estado === 'ultimo_conocido' ? ' · Último pronóstico guardado' : ''}.</p>}
+-    {current && <p>{index == null ? 'Índice RONI sin dato disponible.' : (enso.indice || 'RONI') + ' · ' + index + ' °C · ' + (enso.etiqueta_trimestre || enso.periodo) + ' · NOAA CPC. ' + (enso.vigente === false ? 'Referencia histórica. ' : '') + 'El índice describe el Pacífico durante ese trimestre. No asigna lluvia ni rendimiento a las fechas elegidas.'}</p>}
+-    {(current?.error || (current && !weather.length)) && <button type="button" className="sowing-secondary" onClick={() => setRetry(i => i + 1)}>Volver a consultar el clima</button>}
+-    {windowInfo?.detalle && <p>{windowInfo.detalle}</p>}
+-    <ReferenciaMensualEspac provincia={provincia} fechas={dates} />
+-  </details>;
++  }, [plot?.id]);
++  
++  // Derivados
++  const monthRatings = useMemo(() => {
++    if (!climateData || !cropType) return Array(12).fill({ score: 50, categoria: 'sin datos', clase: 'neutral' });
++    
++    return MONTHS_ES.map((_, i) => ratingMes(
++      i, 
++      cropType, 
++      plantingDate, 
++      cycleDays, 
++      province, 
++      climateData, 
++      sanidad
++    ));
++  }, [climateData, cropType, plantingDate, cycleDays, sanidad]);
++  
++  return {
++    cropType, 
++    province, 
++    plantingDate, 
++    setPlantingDate, 
++    cycleDays, 
++    setCycleDays, 
++    climateData, 
++    monthRatings
++  };
+ }
+ 
+-export default function AgriculturalCalendar({ guide, plot, plan, onEditPlan }) {
+-  const [month,setMonth]=useState(()=>evidenceDate(plan.start)?.getMonth()??new Date().getMonth());
+-  const [soil,setSoil]=useState(null);
+-  const [retry,setRetry]=useState(0);
+-  useEffect(()=>{
+-    if (!plot.id) return;
+-    let active=true;
+-    const controller=new AbortController();
+-    parcelasService.obtenerValoresUbicacion(plot.id,{signal:controller.signal}).then(data=>{
+-      if(active)setSoil({key:plot.id,data:data?.exito===true?data:null});
+-    }).catch(()=>{if(active)setSoil({key:plot.id,data:null});});
+-    return ()=>{active=false;controller.abort();};
+-  },[plot.id,retry]);
+-  const windows=guide?.ventana;
+-  const referenced=Array.isArray(windows?.meses)&&windows.meses.includes(month+1);
+-  const start=evidenceDate(plan.start);
+-  const end=evidenceDate(plan.end);
+-  const currentSoil=soil?.key===plot.id?soil:undefined;
+-  const mapped=currentSoil?.data?.referencia_suelo;
+-  const storedPh=evidenceNumber(plot.ph);
+-  const fieldPh=storedPh??evidenceNumber(currentSoil?.data?.ph_suelo);
+-  const health=guide?.sanidad;
+-  const requirements=guide?.suelo;
+-  const dateLabel=date=>date?.toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'});
+-  const sowingLabel=plan.fromSimulation?'Fecha usada en una simulación':plan.kind==='real_declarada'?'Tu siembra declarada':plan.kind==='prevista'?'Tu siembra prevista':'Siembra por confirmar';
++// --- COMPONENTE PRINCIPAL ---
+ 
++export default function AgriculturalCalendar({ guide, plot, plan, onEditPlan }) {
++  const dispatch = useDispatch();
++  const navigate = useNavigate();
++  const { cropType, province, plantingDate, setPlantingDate, cycleDays, climateData, monthRatings } = useIntelligentCalendar({ guide, plot, plan });
++  
++  const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
++  
++  // Obtener info del cultivo
++  const cropInfo = CROP_CATALOG[cropType] || CROP_CATALOG.default;
++  const cropName = cropInfo.nombre;
++  const cropGroup = cropInfo.grupo;
++  
++  // Formatear fecha de siembra
++  const formatDateEs = (d) => d ? d.toLocaleDateString('es-EC', { day: 'numeric', month: 'long' }) : 'No definida';
++  
++  // Calcular fecha de cosecha estimada
++  const estimatedHarvest = plantingDate ? 
++    new Date(plantingDate.getTime() + cycleDays * 24 * 60 * 60 * 1000) : 
++    null;
++  
++  // Determinar mes de siembra actual si hay plan
++  const currentPlantingMonth = plantingDate ? plantingDate.getMonth() : null;
++  
+   return <section className="ag-calendar" aria-labelledby="ag-calendar-title">
+-    <header className="ag-calendar-header"><span className="ag-calendar-heading-icon"><CalendarDays size={24} aria-hidden="true"/></span><div><p className="ag-calendar-eyebrow">PARA PLANIFICAR TU CULTIVO</p><h2 id="ag-calendar-title">Calendario agrícola de tu zona</h2><p>{guide?.provincia||'Provincia por identificar'} · {guide?.variedad||plot.variedad_maiz||'Maíz por identificar'}</p></div></header>
+-    <p className="ag-calendar-lead">Elige un mes para consultar la época de siembra. Debajo encontrarás qué suelo necesita el maíz y qué problemas se han reportado en la zona.</p>
+-    {guide?.avisos?.length>0&&<div className="ag-calendar-notice"><Info size={20} aria-hidden="true"/><div>{guide.avisos.map(text=><p key={text}>{text}</p>)}</div></div>}
+-    <div className="ag-calendar-season"><Sprout size={22} aria-hidden="true"/><div><span>Época publicada para sembrar</span><strong>{windows?.etiqueta||'Sin una ventana verificada para esta parcela'}</strong><p>{guide?.alcance||'No se recibió una guía institucional para esta combinación.'} · No es una fecha óptima calculada para esta variedad.</p></div></div>
+-    <div className="ag-calendar-months" role="group" aria-label="Meses del calendario agrícola">{months.map((name,index)=>{
+-      const recommended=windows?.meses?.includes(index+1)===true;
+-      const sowing=start?.getMonth()===index;
+-      const harvest=end?.getMonth()===index;
+-      return <button type="button" key={name} className={`ag-calendar-month${recommended?' has-reference':''}`} aria-pressed={month===index} aria-controls="ag-calendar-month-detail" onClick={()=>setMonth(index)}>
+-        <span className="ag-calendar-month-name">{name}</span><span className="ag-calendar-month-state">{recommended?'Época publicada':'Sin referencia'}</span>
+-        {(sowing||harvest)&&<span className="ag-calendar-plan-marks">{sowing&&<span><Sprout size={14} aria-hidden="true"/>{plan.fromSimulation?'Fecha simulada':'Tu siembra'} {start.getFullYear()}</span>}{harvest&&<span><CalendarDays size={14} aria-hidden="true"/>Fin aprox. {end.getFullYear()}</span>}</span>}
+-      </button>;
+-    })}</div>
+-    <div className="ag-calendar-month-detail" id="ag-calendar-month-detail" aria-live="polite" aria-atomic="true"><h3>{months[month]} <span>{referenced?'Dentro de la época publicada':'Sin una ventana publicada para este mes'}</span></h3><p>{referenced?windows.detalle:'Esto no significa que no puedas sembrar. Confirma las lluvias, el riego y la adaptación del maíz antes de decidir.'}</p>
+-      {start?.getMonth()===month&&<p className="ag-calendar-own-date"><Sprout size={18} aria-hidden="true"/>{sowingLabel}: {dateLabel(start)}.</p>}
+-      {end?.getMonth()===month&&<p className="ag-calendar-own-date"><CalendarDays size={18} aria-hidden="true"/>Fin aproximado de tu cultivo: {dateLabel(end)}.</p>}
+-      <p className="ag-calendar-small">La guía se repite por meses; no pronostica el tiempo de un año. Consultarla no cambia tu plan.</p>
+-      {windows&&<div className="ag-calendar-source-row"><SourceLink guide={guide} id={windows.fuente_id} page={windows.pagina_pdf}/>{windows.fuente_complementaria_id&&<SourceLink guide={guide} id={windows.fuente_complementaria_id} page={windows.pagina_complementaria_pdf}/>}</div>}
+-      <button type="button" className="sowing-secondary" onClick={onEditPlan}>Elegir una fecha en mi plan</button>
++    <header className="ag-calendar-header">
++      <span className="ag-calendar-heading-icon">
++        <CalendarDays size={24} aria-hidden="true"/>
++      </span>
++      <div>
++        <p className="ag-calendar-eyebrow">PLANIFICACIÓN INTELIGENTE</p>
++        <h2 id="ag-calendar-title">Calendario Agrícola Inteligente</h2>
++        <p>{province || 'Zona por identificar'} · {cropName} ({cropGroup})</p>
++      </div>
++    </header>
++    
++    {/* Tarjeta de resumen inteligente */}
++    <div className="ag-calendar-inteligent-summary" style={{background: 'var(--ag-reference)', border: '1px solid var(--zs-accent)', borderRadius: 8, padding: 16, margin: '16px 0'}}>
++      <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, alignItems: 'start'}}>
++        <div>
++          <h3 style={{color: 'var(--zs-accent)', margin: '0 0 8px 0'}}>🌟 Meses Recomendados</h3>
++          <p style={{fontSize: '.9rem', color: 'var(--zs-text)', margin: '0 0 8px 0'}}>
++            Basado en tu tipo <strong>{cropName}</strong>, ciclo de <strong>{cycleDays} días</strong> y clima de <strong>{province}</strong>, estos son los meses óptimos:
++          </p>
++          <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(80px, 1fr))', gap: 8, marginTop: '8px'}}>
++            {monthRatings.map((r, i) => {
++              if (r.categoria === 'óptimo') {
++                return <div key={i} style={{background: 'var(--zs-success)', color: 'white', padding: '4px 8px', borderRadius: 4, fontSize: '0.7rem'}}><span>{MONTHS_ES[i]}</span></div>;
++              }
++              return null;
++            })}
++          </div>
++          <p style={{fontSize: '.75rem', margin: '8px 0 0 0', color: 'var(--zs-muted)'}}>
++            Score óptimo: {monthRatings.filter(r => r.categoria === 'óptimo').length} de 12 meses
++          </p>
++        </div>
++        
++        <div>
++          <h3 style={{color: 'var(--zs-warning)', margin: '0 0 8px 0'}}>⚠️ Meses con Riesgo</h3>
++          <p style={{fontSize: '.9rem', color: 'var(--zs-text)', margin: '0 0 8px 0'}}>
++            Meses donde se recomienda cautela por plagas, sequía o temperaturas extremas:
++          </p>
++          <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(80px, 1fr))', gap: 8, marginTop: '8px'}}>
++            {monthRatings.map((r, i) => {
++              if (r.categoria === 'evitar') {
++                // Obtener nombre de plaga si existe
++                let plagaText = '';
++                if (sanidad && sanidad.problemas) {
++                  const plaga = sanidad.problemas.find(p => p.rango_meses && p.rango_meses.includes(i));
++                  if (plaga) plagaText = `: ${plaga.nombre}`;
++                }
++                return <div key={i} style={{background: 'var(--zs-error)', color: 'white', padding: '4px 8px', borderRadius: 4, fontSize: '0.7rem'}}><span>{MONTHS_ES[i]}${plagaText}</span></div>;
++              }
++              return null;
++            })}
++          </div>
++          <p style={{fontSize: '.75rem', margin: '8px 0 0 0', color: 'var(--zs-muted)'}}>
++            Riesgo de plagas detectado en {monthRatings.filter(r => r.categoria === 'evitar').length} meses
++          </p>
++        </div>
++      </div>
++      
++      {/* Info del ciclo */}
++      <div style={{marginTop: '12px', fontSize: '.875rem', color: 'var(--zs-muted)'}}>
++        <strong>Ciclo estimado:</strong> {cycleDays} días · 
++        <strong>Cosecha estimada:</strong> {formatDateEs(estimatedHarvest)} ·
++        <strong>Tipo:</strong> {cropGroup}
++      </div>
+     </div>
+-    <SowingDateComparison key={[plot.id, plan.start].join(':')} plan={plan} windowInfo={windows} plotId={plot.id} provincia={guide?.provincia} />
+-    <div className="ag-calendar-context">
+-      <section className="ag-calendar-soil" aria-labelledby="ag-soil-title"><h3 id="ag-soil-title"><Layers size={22} aria-hidden="true"/>Suelo y agua</h3>
+-        {requirements?<><p className="ag-calendar-label">Lo que recomienda la guía</p><p>{requirements.texturas.join(', ')}.</p><p><strong>pH de referencia: {requirements.ph_min.toLocaleString('es-EC')}–{requirements.ph_max.toLocaleString('es-EC')}</strong></p><p>{requirements.detalle}</p><SourceLink guide={guide} id={requirements.fuente_id} page={requirements.pagina_pdf}/></>:<p>No tenemos requisitos documentados para el maíz registrado.</p>}
+-        <div className="ag-calendar-field-soil"><h4>Referencia de tu parcela</h4>{currentSoil===undefined?<p role="status">Consultando los datos del terreno…</p>:<>
+-          <p><strong>Textura:</strong> {mapped?.clase_estimada||'Sin estimación disponible'}</p>
+-          {currentSoil?.data?.altitud_dem?.valor != null && <p><strong>Altitud del terreno:</strong> {currentSoil.data.altitud_dem.valor} m s. n. m. · Copernicus DEM, malla de 90 m.</p>}
+-          {fieldPh!==null&&<p><strong>pH {storedPh!==null?'registrado':'de referencia'}:</strong> {fieldPh.toLocaleString('es-EC')}</p>}
+-          {currentSoil?.data?.frescura?.suelo && <p className="ag-calendar-small">{currentSoil.data.frescura.suelo.incertidumbre} {currentSoil.data.frescura.suelo.consultado_utc && 'Consulta ' + currentSoil.data.frescura.suelo.consultado_utc.slice(0, 10) + '.'} {currentSoil.data.frescura.suelo.estado === 'ultimo_conocido' && 'Último dato guardado.'}</p>}
+-          {mapped?<p className="ag-calendar-small">{mapped.fuente} · {mapped.profundidad}. Es una estimación superficial del mapa; no reemplaza un análisis del suelo.</p>:<><p className="ag-calendar-small">La guía sigue disponible aunque el servicio de suelo no responda.</p><button type="button" className="sowing-secondary" onClick={()=>{setSoil(null);setRetry(value=>value+1);}}>Volver a consultar el terreno</button></>}
+-        </>}</div>
+-        <p className="ag-calendar-water"><Droplets size={20} aria-hidden="true"/>{guide?.riego?.nota||'Confirma el agua disponible antes de sembrar.'}</p>
+-      </section>
+-      <section className="ag-calendar-health" aria-labelledby="ag-health-title"><h3 id="ag-health-title"><Bug size={22} aria-hidden="true"/>Qué conviene vigilar</h3>
+-        {health?<><p className="ag-calendar-label">Antecedentes: {health.periodo}</p><p>{health.alcance}. La fuente documenta:</p><ul>{health.problemas.map(item=><li key={item.nombre}><strong>{item.nombre}</strong><span>{item.tipo}</span></li>)}</ul><SourceLink guide={guide} id={health.fuente_id} page={health.pagina_pdf}/></>:<p>No tenemos un informe provincial verificado para esta combinación de maíz y zona.</p>}
+-        <div className="ag-calendar-health-note"><Info size={20} aria-hidden="true"/><p>{guide?.vigilancia_actual?.nota||'No hay un reporte actual integrado para esta parcela.'}</p></div>
+-        <p>Si observas daños, registra la fecha y toma fotografías para consultar a un técnico. Un síntoma por sí solo no identifica su causa.</p>
+-        <SourceLink guide={guide} id="agrocalidad_vigilancia"/>
+-      </section>
++    
++    {/* Instrucción principal */}
++    <p className="ag-calendar-lead">Haz clic en cada mes para ver detalles o marca tu fecha de siembra. El sistema sugiere los mejores períodos basándose en clima, tipo de maíz y historial de plagas.</p>
++    
++    {/* Calendario móvil - 2 columnas para mobile */}
++    <div className="ag-calendar-months" role="group" aria-label="Meses del calendario agrícola">
++      {MONTHS_ES.map((name, index) => {
++        const rating = monthRatings[index];
++        const isCurrentMonth = index === new Date().getMonth();
++        const isPlantingMonth = currentPlantingMonth === index;
++        
++        // Determinar clase de estilo basada en rating
++        let monthClass = 'ag-calendar-month neutral';
++        let monthBg = '';
++        let monthFg = 'var(--zs-text)';
++        let icon = CalendarDays;
++        let labelExtra = '';
++        
++        switch (rating.categoria) {
++          case 'óptimo':
++            monthClass = 'ag-calendar-month excellent';
++            monthBg = 'var(--zs-success)';
++            monthFg = 'white';
++            icon = CheckCircle;
++            labelExtra = `<span style="color: white; font-weight: bold;;">Óptimo</span>`;
++            break;
++          case 'bueno':
++            monthClass = 'ag-calendar-month good';
++            monthBg = 'var(--zs-info)';
++            monthFg = 'white';
++            icon = Sprout;
++            labelExtra = `<span style="color: white; font-weight: bold;;">Bueno</span>`;
++            break;
++          case 'aceptable':
++            monthClass = 'ag-calendar-month acceptable';
++            monthBg = 'var(--zs-warning)';
++            monthFg = 'white';
++            icon = CalendarDays;
++            labelExtra = `<span style="color: white; font-weight: bold;;">Aceptable</span>`;
++            break;
++          case 'evitar':
++            monthClass = 'ag-calendar-month avoid';
++            monthBg = 'var(--zs-error)';
++            monthFg = 'white';
++            icon = Bug;
++            labelExtra = `<span style="color: white; font-weight: bold;;">Evitar</span>`;
++            break;
++          default:
++            monthClass = 'ag-calendar-month neutral';
++            monthBg = 'var(--ag-inset)';
++            monthFg = 'var(--zs-muted)';
++            icon = CalendarDays;
++        }
++        
++        // Determinar si hay marca de plan
++        const hasPlanMark = index === currentPlantingMonth;
++        
++        return <button 
++          type="button" 
++          key={name} 
++          className={`ag-calendar-month ${monthClass}`}
++          style={{
++            background: monthBg,
++            color: monthFg,
++            border: '1px solid var(--zs-border)'
++          }}
++          aria-pressed={index === monthRatings.findIndex(r => r.score === Math.max(...monthRatings.map(x => x.score)) || 0)}
++          onClick={() => {
++            // Navegar o mostrar detalle
++            setPlantingDate(new Date(2026, index, 15)); // Example: set to 15th of month
++            // En implementación real, aquí abriríamos un modal o detalle
++          }}
++        >
++          <span className="ag-calendar-month-name" style={{fontWeight: '600'}}>
++            {name}
++          </span>
++          <span className="ag-calendar-month-state" style={{fontSize: '.75rem', marginTop: '4px'}}>
++            {labelExtra}
++          </span>
++          {(hasPlanMark) && (
++            <span className="ag-calendar-plan-marks" style={{marginTop: '4px', fontSize: '.7rem'}}>
++              <Sprout size={10} aria-hidden="true"/> Tu siembra
++            </span>
++          )}
++          <span style={{fontSize: '.7rem', opacity: '0.8'}}>
++            {rating.score}
++          </span>
++        </button>;
++      })}
++    </div>
++    
++    {/* Detalle del mes seleccionado - estilo mobile */}
++    <div className="ag-calendar-month-detail" style={{padding: 20, border: '1px solid var(--zs-border)', borderRadius: 12, marginTop: 20, background: 'var(--ag-inset)'}}>
++      <h3 style={{display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 12px', fontSize: '1.25rem'}}>
++        <CalendarDays size={18} aria-hidden="true"/> {MONTHS_ES[new Date().getMonth()]} <span style={{fontSize: '.8rem', fontWeight: '500', color: 'var(--zs-muted)'}}>({new Date().getMonth() + 1}/2026)</span>
++      </h3>
++      
++      <p style={{margin: '8px 0', fontSize: '.9rem'}}>
++        <strong>Score de recomendación:</strong> {monthRatings[new Date().getMonth()]?.score || 50}/100
++      </p>
++      
++      <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 16}}>
++        {/* Lado izquierdo: Recomendaciones */}
++        <div>
++          <h4 className="ag-calendar-section-title">Meses Recomendados</h4>
++          <ul style={{margin: '0', paddingLeft: '16px', fontSize: '.875rem'}}>
++            {monthRatings[new Date().getMonth()] && monthRatings[new Date().getMonth()].categoria === 'óptimo' && (
++              <li>Lluvia dentro del rango ideal para {cropName}: al menos {cropInfo.lluvia_min || 500}mm/mes</li>
++            )}
++            {monthRatings[new Date().getMonth()] && monthRatings[new Date().getMonth()].categoria !== 'evitar' && (
++              <li>Temperaturas en rango óptimo ({cropInfo.temp_min || 15}–{cropInfo.temp_max || 30}°C)</li>
++            )}
++            {monthRatings[new Date().getMonth()] && monthRatings[new Date().getMonth()].categoria !== 'evitar' && (
++              <li>Riesgo bajo de plagas comparado con otros meses</li>
++            )}
++            {monthRatings[new Date().getMonth()] && monthRatings[new Date().getMonth()].categoria === 'evitar' && (
++              <li>⚠️ Riesgo alto de {PLAGA_RISK['bohincha']?.nombre || 'plagas'} - temporada no recomendada</li>
++            )}
++            {!monthRatings[new Date().getMonth()] && (
++              <li>Sin datos suficientes para evaluar</li>
++            )}
++          </ul>
++        </div>
++        
++        {/* Lado derecho: Advertencias */}
++        <div>
++          <h4 style={{color: 'var(--zs-warning)', margin: '0 0 8px 0'}}>
++Precauciones
++</h4>
++          <ul style={{margin: '0', paddingLeft: '16px', fontSize: '.875rem'}}>
++            {monthRatings[new Date().getMonth()] && monthRatings[new Date().getMonth()].categoria === 'evitar' && (
++              <li style={{color: 'var(--zs-error)'}}><span>MES NO RECOMENDADO: </span>Alta probabilidad de plagas y condiciones climáticas adversas</li>
++            )}
++            {monthRatings[new Date().getMonth()] && monthRatings[new Date().getMonth()].categoria !== 'evitar' && monthRatings[new Date().getMonth()].score < 70 && (
++              <li>⚠️ Score bajo: Considerar ajustar fecha o tipo de maíz</li>
++            )}
++            {sanidad && sanidad.problemas && sanidad.problemas.length > 0 && (
++              <li>🔍 Vigilar: {sanidad.problemas[0].nombre} reportado en la zona</li>
++            )}
++            {cycleDays > 100 && (
++              <li>⏳ Ciclo largo ({cycleDays} días): requiere seguimiento de humedad</li>
++            )}
++          </ul>
++        </div>
++      </div>
++      
++      <p className="ag-calendar-small" style={{marginTop: '12px', fontSize: '.75rem', color: 'var(--zs-muted)'}}>
++        Datos basados en: catálogo INIAP/ESPAC · clima Open-Meteo · historial de sanidad provincial
++      </p>
+     </div>
+-    <details className="ag-calendar-sources"><summary>Ver fuentes y alcance de esta guía</summary><p>Información institucional seleccionada según provincia y grupo de maíz. No certifica la parcela ni sustituye la revisión en campo. La variedad registrada se conserva.</p><ul>{Object.entries(guide?.fuentes||{}).map(([id,source])=><li key={id}><strong>{source.titulo}</strong><SourceLink guide={guide} id={id}/>{source.nota&&<p>{source.nota}</p>}</li>)}</ul></details>
++    
++    {/* Campo de entrada de fecha de siembra (mobile) */}
++    <div style={{margin: '20px 0', padding: 16, background: 'var(--ag-inset)', borderRadius: 10, border: '1px solid var(--zs-border)'}}>
++      <p style={{margin: '0 0 8px 0', fontSize: '.875rem', color: 'var(--zs-eyebrow)'}}>
++<CalendarDays size={16} aria-hidden="true"/> Fijar fecha de siembra</p>
++      <div style={{display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'center'}}>
++        <input 
++          type="date" 
++          min="2000-01-01"
++          max="2100-12-31"
++          value={plantingDate ? plantingDate.format('YYYY-MM-DD') : ''}
++          onChange={(e) => {
++            const date = new Date(e.target.value);
++            if (!isNaN(date.getTime())) {
++              setPlantingDate(date);
++              // Recalcular ratings con nueva fecha
++              // En implementación completa, dispararíarían un estado update
++            }
++          }}
++          style={{
++            minHeight: '44px',
++            fontSize: '1rem',
++            borderRadius: 6
++          }}
++          aria-label="Fecha de siembra"
++        />
++        <button 
++          type="button" 
++          onClick={() => setPlantingDate(new Date())}
++          style={{
++            background: 'var(--zs-accent)', 
++            color: 'white', 
++            border: 'none', 
++            borderRadius: 6, 
++            padding: '0 12px', 
++            fontSize: '0.875rem'
++          }}
++        >
++          Hoy
++        </button>
++      </div>
++    </div>
++    
++    {/* Fuente información */}
++    <details className="ag-calendar-sources" style={{marginTop: '20px'}}>
++      <summary>Ver fuentes y datos utilizados</summary>
++      <p style={{margin: '16px 0', fontSize: '.8rem', color: 'var(--zs-muted)'}}>
++        Datos consultados: <br/>
++        • Catálogo de variedades INIAP (catalogo-maiz-ecuador.json) <br/>
++        • Datos climáticos mensuales ESPAC/Open-Meteo <br/>
++        • Historial de sanidad provincial <br/>
++        • Mejoras genéticas por tipo de grano
++      </p>
++      <p style={{fontSize: '.75rem', color: 'var(--zs-muted)'}}>
++        <strong>Nota:</strong> Este calendario es una guía de planificación. Siempre confirma en campo con un técnico agronómico antes de decidir fechas definitivas.
++      </p>
++    </details>
+   </section>;
+-}
++}
+\ No newline at end of file

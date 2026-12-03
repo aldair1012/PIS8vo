@@ -35,6 +35,8 @@ async function history(page){await page.getByRole('button',{name:/Consultar simu
 test('la primera lectura muestra sólo el plan, con palabras claras y una acción principal',async({page})=>{
   await prepare(page);await expect(page.getByRole('button',{name:'Editar mi plan',exact:true})).toBeVisible();
   await expect(page.locator('.sowing-dates')).toContainText('1 de enero de 2027');await expect(page.locator('.sowing-dates')).toContainText('30 de abril de 2027');
+  const progress = page.getByRole('progressbar', { name: 'Días del calendario hasta hoy' });
+  await expect(progress).toHaveAttribute('max', '120');
   await expect(page.getByRole('heading',{name:'Calendario agrícola de tu zona',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:/Consultar simulaciones guardadas/})).toHaveAttribute('aria-expanded','false');
   await expect(page.locator('.ydp-metrics')).toHaveCount(0);await expect(page.locator('.sowing-history-list')).toHaveCount(0);

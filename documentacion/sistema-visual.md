@@ -38,6 +38,27 @@ Las pantallas mantienen la tipografía sans del proyecto, cifras tabulares, pane
 
 ## Verificación reproducible
 
+### Plan de reestructuración de los cuatro paneles de datos
+
+Los resúmenes de Siembra, Clima y cultivo, Rendimiento y Finanzas comparten el componente visual `.parcel-panel`. Las curvas de nivel se dibujan en CSS sobre marfil y salvia en modo claro y verde bosque en modo oscuro. En los gráficos, calendarios y formularios, la trama se concentra en la cabecera. Las series, unidades y campos de entrada se leen sobre una superficie lisa. Los enlaces al inicio de cada panel llevan al bloque indicado. Desde Clima, «Registrar observación» abre la parcela y el grupo de observación. Los filtros de mediciones conservan los datos que se están editando.
+
+Las tarjetas con tres indicadores disponibles alternan cada ocho segundos. Pasar el puntero por una tarjeta pausa su temporizador y salir inicia otro intervalo. Los puntos permiten elegir una lectura directamente. Las tarjetas con una o dos lecturas conservan su comportamiento manual. Anime.js anima la entrada de gráficos, formularios, detalles mensuales y lecturas. Con movimiento reducido, el nuevo valor se presenta directamente.
+
+| Vista | Pregunta principal | Primera lectura | Detalle y entrada de datos |
+| --- | --- | --- | --- |
+| Siembra | ¿Qué fechas abarca mi campaña? | Siembra, fin estimado, duración, riego y días transcurridos del calendario. En escritorio, la ventana agrícola ocupa la columna contigua. | Editar el plan, consultar un mes, comparar dos fechas o abrir la guía de suelo. El avance representa tiempo calendario. |
+| Clima y cultivo | ¿Qué ocurre en la parcela y cómo ha cambiado? | Estado de la parcela: fase del Pacífico, lluvia, agua en el suelo, riesgo estacional y etapas del cultivo. Después aparecen el tiempo actual, el historial y el pronóstico. | Cambiar el período, abrir la tabla, revisar el pronóstico o registrar una observación. |
+| Rendimiento | ¿Cuánto estima el modelo y qué explica la cifra? | Indicadores de la simulación seleccionada, escenarios y aportes de las variables disponibles. | Registro de campo desde la cabecera, comparación entre ejecuciones y errores por versión con sus cosechas emparejadas. |
+| Finanzas | ¿Qué margen deja el escenario y cuándo deja de ser rentable? | Indicadores calculados, matriz de sensibilidad y composición de costos. | Editar el presupuesto desde la cabecera. Consultar el origen de los precios y recalcular con los supuestos elegidos. |
+
+Cada indicador conserva su unidad y cada serie su período. La ayuda se abre desde el título del indicador. Las notas de método y las fuentes ampliadas usan controles desplegables. Cuando un proveedor falla, la vista mantiene el último dato fechado o muestra su ausencia.
+
+En **Siembra**, la fecha de siembra cuenta como el primer día. Por ejemplo, del 1 al 31 de marzo son 31 días de cultivo. Al cambiar la duración a 32 días, la cosecha estimada pasa al 1 de abril. El calendario lee ese mismo plan. Los meses con referencia institucional se distinguen de los meses sin cobertura, y el comparador permite explorar otra fecha sin modificar la campaña guardada.
+
+En **Clima y cultivo**, la ausencia de señales para estimar el riesgo se muestra como «Sin dato». Una etapa observada en campo conserva su origen y fecha. Los gráficos históricos mantienen los huecos cuando falta una medición y admiten consulta mediante una tabla.
+
+En **Finanzas**, el formulario conserva los supuestos editables de cada escenario. `FinanceIndicators` presenta los resultados, `FinanceSensitivity` reúne la sensibilidad y las estrategias y `financeBudget.js` calcula los indicadores. Sus pruebas distinguen un costo cero de uno desconocido y conservan las pérdidas con su signo.
+
 Desde `frontend-app`, ejecutar `npm run lint`, `npm test` y `npm run build`. El último comando compila con Vite y sincroniza los artefactos con XAMPP. Los archivos de la raíz publicados se regeneran desde el código fuente.
 
 Para las pruebas de navegador que escriben en la base, usar la URL del entorno desechable que imprime `python -X utf8 -u backend-api/tests/integracion/ejecutar.py --mantener`. Asignar esa URL a `ZEASYS_E2E_ORIGIN` y ejecutar `npm run test:e2e`. Cerrar el entorno con Enter al terminar. Las capturas de auditoría usan cuentas y campañas de prueba. La conectividad externa de Google y Gemini requiere una comprobación separada con credenciales del despliegue.

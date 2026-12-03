@@ -10,21 +10,32 @@ async function prepare(page,{theme='light',width=1440,height=1000,respond=answer
  await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(theme=>{if(window.top!==window)return;localStorage.setItem('theme',theme);localStorage.setItem('onboarding_done_987','true');},theme);
  await page.route('**/api/**',r=>r.fulfill({json:{}}));await page.route('**/api/auth/yo',r=>r.fulfill({json:{autenticado:true,usuario:{id:987,nombre:'Prueba'}}}));
- await page.route('**/api/parcelas',r=>r.fulfill({json:[plot]}));await page.route('**/api/rendimiento?*',r=>r.fulfill({json:yieldData}));await page.route('**/api/chat/preguntar',r=>r.fulfill({json:respond}));
+ await page.route('**/api/parcelas',r=>r.fulfill({json:[plot]}));await page.route('**/api/rendimiento?*',r=>r.fulfill({json:yieldData}));await page.route('**/api/chat/preguntar',r=>r.fulfill({json:{...respond,fuente_datos:{...respond.fuente_datos,mostrar_referencias:r.request().postDataJSON().pregunta === '¿Qué fuentes consultaste?'}}}));
  await page.goto('/');await waitForWorkspace(page);await page.getByRole('button',{name:'Abrir asistente ZeaSys'}).click();await expect(page.getByRole('textbox',{name:'Escribe tu pregunta al asistente'})).toBeFocused();
 }
-async function ask(page){await page.getByRole('textbox',{name:'Escribe tu pregunta al asistente'}).fill('¿Qué significa pH y qué puedo revisar?');await page.getByRole('button',{name:'Enviar pregunta',exact:true}).click();await expect(page.locator('.from-assistant .zeasys-chat-answer')).toBeVisible();}
+async function ask(page,question='¿Qué significa pH y qué puedo revisar?'){await page.getByRole('textbox',{name:'Escribe tu pregunta al asistente'}).fill(question);await page.getByRole('button',{name:'Enviar pregunta',exact:true}).click();await expect(page.locator('.from-assistant .zeasys-chat-answer').last()).toBeVisible();}
 
 for(const width of [375,768,1440])for(const theme of ['light','dark'])test(`lectura y fuentes del chat: ${width}px ${theme}`,async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));await prepare(page,{width,theme});const panel=page.getByRole('dialog',{name:'Asistente de ZeaSys',exact:true});const before=await panel.boundingBox();expect(before.x).toBeGreaterThanOrEqual(0);expect(before.x+before.width).toBeLessThanOrEqual(width);expect(before.y+before.height).toBeLessThanOrEqual(1000);
- mkdirSync(output,{recursive:true});await page.screenshot({path:`${output}/welcome-${width}-${theme}.png`});await ask(page);await expect(panel.locator('ol li')).toHaveCount(2);await expect(panel.getByText('Información web consultada',{exact:true})).toBeVisible();
+ mkdirSync(output,{recursive:true});await page.screenshot({path:`${output}/welcome-${width}-${theme}.png`});await ask(page,'¿Qué fuentes consultaste?');await expect(panel.locator('ol li')).toHaveCount(2);await expect(panel.getByText('Información web consultada',{exact:true})).toBeVisible();
  await panel.locator('.zeasys-chat-sources summary').click();await expect(panel.getByRole('link',{name:/INIAP · Información/})).toHaveAttribute('href','https://www.iniap.gob.ec/');const iframe=panel.getByTitle('Sugerencias de búsqueda de Google');await expect(iframe).toHaveAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');
  const geometry=await panel.evaluate(node=>({overflow:node.scrollWidth>node.clientWidth,logHeight:node.querySelector('.zeasys-chat-messages').clientHeight,textSize:getComputedStyle(node.querySelector('.zeasys-chat-bubble')).fontSize}));expect(geometry.overflow).toBe(false);expect(geometry.logHeight).toBeGreaterThan(120);expect(parseFloat(geometry.textSize)).toBeGreaterThanOrEqual(16);expect(errors).toEqual([]);await page.screenshot({path:`${output}/answer-${width}-${theme}.png`});
 });
 
 test('explica sin documentos ni búsqueda disponible y no atribuye una consulta que no ocurrió',async({page})=>{
- await prepare(page,{respond:{texto:'Puedo explicarte el concepto y qué revisar. El pH no permite calcular por sí solo una dosis.',fuente_datos:{busqueda_no_disponible:true,busqueda_realizada:false,fuentes_web:[]}}});await ask(page);await expect(page.getByText('Orientación sin comprobación web',{exact:true})).toBeVisible();await expect(page.getByText('Información web consultada',{exact:true})).toHaveCount(0);await expect(page.locator('.zeasys-chat-sources')).toHaveCount(0);
+ await prepare(page,{respond:{texto:'Puedo explicarte el concepto y qué revisar. El pH no permite calcular por sí solo una dosis.',fuente_datos:{busqueda_no_disponible:true,busqueda_realizada:false,fuentes_web:[]}}});await ask(page);await expect(page.getByText('Orientación sin comprobación web',{exact:true})).toHaveCount(0);await expect(page.getByText('Información web consultada',{exact:true})).toHaveCount(0);await expect(page.locator('.zeasys-chat-sources')).toHaveCount(0);
 });
+test('la bibliografía se muestra sólo en la respuesta que la pide', async ({page}) => {
+ await prepare(page,{respond:{...answer,texto:answer.texto+'\n\n## Bibliografía\n- Manual de ejemplo'}});
+ for (const [index, question] of ['¿Qué significa pH?', '¿Qué fuentes consultaste?', '¿Qué puedo medir mañana?'].entries()) {
+   await ask(page, question);
+   const reply = page.locator('.from-assistant').nth(index);
+   await expect(reply.locator('.zeasys-chat-answer')).toBeVisible();
+   await expect(reply.locator('.zeasys-chat-sources')).toHaveCount(index === 1 ? 1 : 0);
+   await expect(reply.getByText('Manual de ejemplo', {exact:true})).toHaveCount(index === 1 ? 1 : 0);
+ }
+});
+
 test('una respuesta vacía se puede reintentar sin duplicar la pregunta',async({page})=>{
  await prepare(page,{respond:{texto:''}});await page.getByRole('textbox',{name:'Escribe tu pregunta al asistente'}).fill('Explica el pH');await page.getByRole('button',{name:'Enviar pregunta'}).click();await expect(page.getByText('La respuesta llegó incompleta. Tu pregunta sigue guardada; pulsa Reintentar.',{exact:true})).toBeVisible();
  await page.route('**/api/chat/preguntar',r=>r.fulfill({json:answer}));await page.getByRole('dialog',{name:'Asistente de ZeaSys'}).getByRole('button',{name:'Reintentar',exact:true}).click();await expect(page.locator('.from-user')).toHaveCount(1);await expect(page.locator('.from-assistant .zeasys-chat-answer')).toContainText('El pH');

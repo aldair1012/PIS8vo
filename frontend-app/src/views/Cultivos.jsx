@@ -1,3 +1,4 @@
+import CreditoMeteorologico from '../components/CreditoMeteorologico';
 import { editarPeriodo, errorPeriodo, periodoCultivo } from '../utils/fieldInputs';
 import { useState, useEffect, useRef } from 'react';
 import { parcelasService } from '../services/api';
@@ -287,7 +288,7 @@ export default function Cultivos({ onCultivoChanged, onboardingStep, onNextOnboa
       const valor = leerAltitud(await res.json());
       if (solicitud !== consultaAltitud.current) return;
       setAltitud(valor ?? '');
-      setEstadoAltitud(valor === null ? 'Altitud no disponible; puedes ingresarla manualmente.' : 'Estimación de Open-Meteo; puedes corregirla.');
+      setEstadoAltitud(valor === null ? 'Altitud no disponible; puedes ingresarla manualmente.' : 'Altitud estimada. Puedes corregirla.');
     } catch {
       if (solicitud === consultaAltitud.current) setEstadoAltitud('Altitud no disponible; puedes ingresarla manualmente.');
     }
@@ -326,7 +327,7 @@ export default function Cultivos({ onCultivoChanged, onboardingStep, onNextOnboa
       const valor = leerPhSuelo(await res.json());
       if (solicitud !== consultaPh.current) return;
       setPh(valor ?? '');
-      setEstadoPh(valor === null ? 'pH no disponible; puedes ingresar el resultado de un análisis.' : 'Estimación de SoilGrids (0–5 cm); no es una medición de la parcela.');
+      setEstadoPh(valor === null ? 'pH no disponible; puedes ingresar el resultado de un análisis.' : 'pH estimado para los primeros 5 cm del suelo.');
     } catch {
       if (solicitud === consultaPh.current) setEstadoPh('pH no disponible; puedes ingresar el resultado de un análisis.');
     }
@@ -708,7 +709,7 @@ export default function Cultivos({ onCultivoChanged, onboardingStep, onNextOnboa
                   pattern={decimalPattern} title="Escribe un número sin separadores de miles, por ejemplo 5,25."
                   style={{ padding: '0.45rem 0.65rem', fontSize: '0.9375rem' }} 
                 />
-                {estadoAltitud && <small id="parcela-altitud-estado" role="status" style={{ color: 'var(--zs-muted)', fontSize: '0.8125rem', lineHeight: 1.35 }}>{estadoAltitud}</small>}
+                {estadoAltitud && <small id="parcela-altitud-estado" role="status" style={{ color: 'var(--zs-muted)', fontSize: '0.8125rem', lineHeight: 1.35 }}>{estadoAltitud} {estadoAltitud.startsWith('Altitud estimada.') && <CreditoMeteorologico />}</small>}
               </div>
             </div>
 

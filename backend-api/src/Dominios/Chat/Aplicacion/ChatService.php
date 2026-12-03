@@ -164,6 +164,11 @@ final class ChatService
             'historial_conversacion' => $this->normalizar($historial),
         ];
 
+        $mostrarReferencias = GeminiFlowise::solicitaFuentes($pregunta);
+        if ($mostrarReferencias) {
+            $contexto['consultas_del_turno_anterior'] = $this->memoria->contexto()['consultas_del_turno'] ?? [];
+        }
+
         // Las conversaciones guardadas actúan como memoria de largo plazo.
         // Sólo se incorporan al contexto si existen; el cliente del flujo las
         // envía al modelo únicamente cuando la pregunta las menciona.
@@ -191,10 +196,26 @@ final class ChatService
             $simple,
         );
 
+        $documentos = array_map(static fn (array $ref): array => array_intersect_key($ref, array_flip(['archivo','pagina_pdf','año_fuente','extracto_cotejado_visualmente'])), $this->flujoIa->referenciasConsultadas());
+        $investigacion = $this->flujoIa->informacionRespuesta();
+        // Los enlaces de redirección pueden ocupar varios miles de caracteres. Guarda títulos
+        // completos y sólo enlaces enteros que quepan en el contexto del siguiente turno.
+        $webAnterior = [];
+        $presupuestoEnlaces = 1500;
+        foreach (array_slice($investigacion['fuentes_web'] ?? [], 0, 5) as $referencia) {
+            $web = ['titulo' => $referencia['titulo']];
+            $longitud = mb_strlen($referencia['url']);
+            if ($longitud <= $presupuestoEnlaces) {
+                $web['url'] = $referencia['url'];
+                $presupuestoEnlaces -= $longitud;
+            }
+            $webAnterior[] = $web;
+        }
         $this->memoria->registrar('usuario', $pregunta);
         $this->memoria->registrar('asistente', $texto);
         $this->memoria->registrarTema('asistente');
         $this->memoria->registrarContexto([
+            'consultas_del_turno' => ['web' => $webAnterior, 'documentos' => $documentos],
             'cultivo_id' => $cultivoId,
             'año' => $año,
             'ambito' => $ambito,
@@ -208,10 +229,11 @@ final class ChatService
             // No existe una probabilidad calibrada para cada respuesta generada.
             'confianza' => null,
             'intencion' => 'asistente',
-            'fuente_datos' => $this->flujoIa->informacionRespuesta() + [
+            'fuente_datos' => $investigacion + [
+                'mostrar_referencias' => $mostrarReferencias,
                 'proveedor' => 'Flowise (proveedor configurado en el chatflow)',
                 'respuesta_directa_del_flujo' => true,
-                'referencias_consultadas' => array_map(static fn (array $ref): array => array_intersect_key($ref, array_flip(['archivo','pagina_pdf','año_fuente','extracto_cotejado_visualmente'])), $this->flujoIa->referenciasConsultadas()),
+                'referencias_consultadas' => $documentos,
                 'parcela_id' => $cultivoId,
                 'año' => $año,
                 'vista' => $vista,

@@ -35,7 +35,7 @@ async function abrir(page, theme, width, deferredLocation = null) {
 
 test('planificación por grano muestra el contraste entre ediciones antes de simular', async ({page}) => {
   await abrir(page,'light',390);
-  await page.getByText('Planificar con cosechas públicas del INEC',{exact:true}).click();
+  await page.getByText('Planificar con cosechas históricas',{exact:true}).click();
   await page.getByLabel('Producto de la encuesta').selectOption('suave_seco');
   await expect(page.getByText(/Referencia inicial por tipo de grano/)).toBeVisible();
   await page.getByText('Cómo se calculó y con qué error',{exact:true}).click();

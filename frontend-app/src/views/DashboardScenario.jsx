@@ -15,6 +15,20 @@ const GaussChart=lazy(()=>import('../templates/Charts/GaussChart'));
 const CalendarGrid=lazy(()=>import('../templates/Common/CalendarGrid'));
 const longDate=value=>evidenceDate(value)?.toLocaleDateString('es-EC',{day:'numeric',month:'long',year:'numeric'}) || 'Por completar';
 
+function CampaignProgress({ start, end, simulated }) {
+  if (!evidenceDate(start) || !evidenceDate(end)) return null;
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Guayaquil' }).format(new Date());
+  const dayIndex = date => Date.parse(date + 'T00:00:00Z') / 86400000;
+  const total = dayIndex(end) - dayIndex(start) + 1;
+  if (!(total >= 1)) return null;
+  const elapsed = Math.min(total, Math.max(0, dayIndex(today) - dayIndex(start) + 1));
+  return <figure className="campaign-progress">
+    <figcaption><strong>{simulated ? 'Calendario simulado' : 'Calendario del plan'}</strong>
+      <span>{elapsed} / {total} días</span></figcaption>
+    <progress value={elapsed} max={total} aria-label="Días del calendario hasta hoy" />
+  </figure>;
+}
+
 function SowingDisclosure({id,title,description,icon:Icon,open,onToggle,children}) {
   return <section className="sowing-disclosure"><h2><button type="button" id={`${id}-toggle`} aria-expanded={open} aria-controls={id} onClick={onToggle}>
     <span className="sowing-disclosure-icon"><Icon size={22} aria-hidden="true"/></span><span><strong>{title}</strong><span>{description}</span></span><ChevronDown className="sowing-chevron" size={20} aria-hidden="true"/>
@@ -155,33 +169,33 @@ export default function DashboardScenario({ cultivoElegidoId, añoSeleccionado, 
   const pendingText=new Intl.ListFormat('es-EC',{style:'long',type:'conjunction'}).format(plan.pending);
 
   return <div className="dashboard-view dashboard-view--scenario ydp-dashboard sowing-dashboard">
-    <header className="ydp-page-header sowing-page-header"><div><span className="ydp-eyebrow">TU PLAN DE CULTIVO</span><h1>{lot.nombre_parcela||'Tu parcela de maíz'}</h1><p className="sowing-intro">Guarda cuándo vas a sembrar y revisa las fechas de tu cultivo.</p><p className="ydp-location"><MapPin size={18} aria-hidden="true"/>{lot.provincia||lot.ubicacion||'Ubicación de tu parcela'}</p></div></header>
+    <header className="ydp-page-header sowing-page-header"><div><span className="ydp-eyebrow">TU PLAN DE CULTIVO</span><h1>{lot.nombre_parcela||'Tu parcela de maíz'}</h1><p className="ydp-location"><MapPin size={18} aria-hidden="true"/>{lot.provincia||lot.ubicacion||'Ubicación de tu parcela'}</p></div></header>
+    <nav className="parcel-jumps" aria-label="Secciones del panel"><a href="#sowing-main-plan">Plan de siembra</a><a href="#ag-calendar-title">Calendario agrícola</a><a href="#sowing-saved-results-toggle">Simulaciones guardadas</a></nav>
 
     {current?.refreshError&&<div className="sowing-refresh-error" role="alert"><p>{current.refreshError}</p><button type="button" className="sowing-secondary" onClick={()=>setReload(value=>value+1)}>Volver a cargar los datos</button></div>}
 
-    <DashboardPanel id="sowing-main-plan" title="Tu plan de siembra" subtitle="Estas son las fechas y los datos de esta parcela." icon={Sprout} action={!editing&&<button ref={planButton} data-plot-id={lot.id} type="button" className="ydp-primary-action" onClick={openPlan}><Pencil size={18} aria-hidden="true"/>{hasPlan?'Editar mi plan':'Completar mi plan'}</button>}>
-      {notice?.key===requestKey&&<p className="sowing-saved" role="status"><Check size={20} aria-hidden="true"/>{notice.message}</p>}
-      {editing?<div id="sowing-plan-editor"><SowingPlanForm key={`${lot.id}:${reload}`} plot={lot} suggestion={plan} onCancel={closePlan} onSaved={patch=>{
-        setResponse(previous=>previous?.key===requestKey?{...previous,data:{...previous.data,cultivo_activo:{...previous.data.cultivo_activo,...patch},calendario_parcela:null}}:previous);
-        setNotice({key:requestKey,message:'Tu plan quedó guardado.'});restorePlanFocus.current=true;setEditingKey(null);setReload(value=>value+1);onCropUpdated?.();
-      }}/></div>:<>
-        <div className="sowing-plan-status"><span className="sowing-status-label"><span aria-hidden="true" className="sowing-status-dot"/>{plan.pending.length?'Plan por completar':'Plan guardado'}</span>{plan.pending.length>0&&<p>Te falta revisar: {pendingText}.</p>}</div>
-        <div className="sowing-dates" role="group" aria-label="Fechas de tu cultivo">
-          <div className="sowing-date"><span className="sowing-date-icon"><Sprout size={24} aria-hidden="true"/></span><div><h3>Siembra</h3><strong className="sowing-date-value">{longDate(plan.start)}</strong><p>{plan.start?(plan.kind==='real_declarada'?'Ya sembraste · dato informado por ti':plan.kind==='prevista'?'Fecha prevista: todavía es un plan':'Confirma si ya sembraste en esta fecha'):'Guarda el día que planeas sembrar.'}</p></div></div>
-          <div className="sowing-date"><span className="sowing-date-icon"><CalendarDays size={24} aria-hidden="true"/></span><div><h3>Fin del cultivo (aproximado)</h3><strong className="sowing-date-value">{longDate(plan.end)}</strong><p>{plan.end?'Una referencia para preparar la cosecha.':plan.start?'Añade la duración para calcular esta fecha.':'Necesitamos la fecha de siembra y la duración.'}</p></div></div>
-        </div>
-        <dl className="sowing-campaign-summary"><div><dt>Maíz de esta parcela</dt><dd>{lot.variedad_maiz||'Por completar'}{lot.tipo_maiz&&<small>{lot.tipo_maiz}</small>}</dd></div><div><dt>Duración del cultivo</dt><dd>{plan.cycle===null?'Por completar':`${formatMetricNumber(plan.cycle,0)} días`}<small>{plan.durationFromSimulation?'Usada en una simulación; falta confirmarla':plan.cycle!==null?'Guardada por ti':'Desde la siembra hasta el fin del cultivo'}</small></dd></div><div><dt>Agua o riego</dt><dd>{irrigationLabel(plan.water)}</dd></div></dl>
-        {(plan.fromSimulation||plan.durationFromSimulation)&&<p className="sowing-info"><Info size={20} aria-hidden="true"/><span>{plan.fromSimulation?'Esta fecha se usó en una simulación y aún no está guardada como plan de la parcela.':'La duración viene de una simulación anterior.'} Pulsa «{hasPlan?'Editar mi plan':'Completar mi plan'}» para revisarla y guardarla.</span></p>}
-        {plan.end&&<p className="sowing-harvest-note">La fecha final se calcula con la siembra y la duración. El estado del cultivo y el clima pueden cambiar el momento de cosechar.</p>}
-        {plotEvents.length>0&&<div className="sowing-personal-calendar"><button type="button" className="sowing-calendar-toggle" aria-expanded={ownCalendarOpen} aria-controls="siembra-calendar" onClick={()=>toggleDisclosure('calendar')}><CalendarDays size={20} aria-hidden="true"/>Ver mis fechas en calendario<ChevronDown size={18} aria-hidden="true"/></button><div id="siembra-calendar" hidden={!ownCalendarOpen}>{ownCalendarOpen&&<Suspense fallback={<p role="status">Abriendo tu calendario…</p>}><CalendarGrid events={plotEvents} initialDate={personalDate} resetToInitial fillHeight={false} embedded title="Las fechas de tu cultivo" eventDetailLabel="Detalle del calendario de la parcela" legendItems={[{color:'var(--zs-info)',label:'Siembra'},{color:'var(--zs-warning)',label:'Fin aproximado'}]}/></Suspense>}</div></div>}
-      </>}
-    </DashboardPanel>
+    <AgriculturalCalendar key={lot.id} guide={data.guia_agricola} plot={lot} plan={plan} onEditPlan={()=>{openPlan();document.getElementById('sowing-main-plan')?.scrollIntoView({block:'start'});}}>
+      <DashboardPanel id="sowing-main-plan" className="parcel-panel" title="Tu plan de siembra" icon={Sprout} action={!editing&&<button ref={planButton} data-plot-id={lot.id} type="button" className="ydp-primary-action" onClick={openPlan}><Pencil size={18} aria-hidden="true"/>{hasPlan?'Editar mi plan':'Completar mi plan'}</button>}>
+        {notice?.key===requestKey&&<p className="sowing-saved" role="status"><Check size={20} aria-hidden="true"/>{notice.message}</p>}
+        {editing?<div id="sowing-plan-editor"><SowingPlanForm key={`${lot.id}:${reload}`} plot={lot} suggestion={plan} onCancel={closePlan} onSaved={patch=>{
+          setResponse(previous=>previous?.key===requestKey?{...previous,data:{...previous.data,cultivo_activo:{...previous.data.cultivo_activo,...patch},calendario_parcela:null}}:previous);
+          setNotice({key:requestKey,message:'Tu plan quedó guardado.'});restorePlanFocus.current=true;setEditingKey(null);setReload(value=>value+1);onCropUpdated?.();
+        }}/></div>:<>
+          <div className="sowing-plan-status"><span className="sowing-status-label"><span aria-hidden="true" className="sowing-status-dot"/>{plan.pending.length?'Plan por completar':'Plan guardado'}</span>{plan.pending.length>0&&<p>Te falta revisar: {pendingText}.</p>}</div>
+          <div className="sowing-dates" role="group" aria-label="Fechas de tu cultivo">
+            <div className="sowing-date"><span className="sowing-date-icon"><Sprout size={24} aria-hidden="true"/></span><div><h3>Siembra</h3><strong className="sowing-date-value">{longDate(plan.start)}</strong><p>{plan.start?(plan.kind==='real_declarada'?'Siembra declarada':plan.kind==='prevista'?'Fecha prevista':'Confirma si ya sembraste en esta fecha'):'Guarda el día que planeas sembrar.'}</p></div></div>
+            <div className="sowing-date"><span className="sowing-date-icon"><CalendarDays size={24} aria-hidden="true"/></span><div><h3>Fin del cultivo (aproximado)</h3><strong className="sowing-date-value">{longDate(plan.end)}</strong><p>{plan.end?'Fecha calculada':plan.start?'Añade la duración para calcular esta fecha.':'Necesitamos la fecha de siembra y la duración.'}</p></div></div>
+          </div>
+          <dl className="sowing-campaign-summary"><div><dt>Maíz de esta parcela</dt><dd>{lot.variedad_maiz||'Por completar'}{lot.tipo_maiz&&<small>{lot.tipo_maiz}</small>}</dd></div><div><dt>Duración del cultivo</dt><dd>{plan.cycle===null?'Por completar':`${formatMetricNumber(plan.cycle,0)} días`}<small>{plan.durationFromSimulation?'Usada en una simulación; falta confirmarla':plan.cycle!==null?'Guardada por ti':''}</small></dd></div><div><dt>Agua o riego</dt><dd>{irrigationLabel(plan.water)}</dd></div></dl>
+          {(plan.fromSimulation||plan.durationFromSimulation)&&<p className="sowing-info"><Info size={20} aria-hidden="true"/><span>{plan.fromSimulation?'Esta fecha se usó en una simulación y aún no está guardada como plan de la parcela.':'La duración viene de una simulación anterior.'} Pulsa «{hasPlan?'Editar mi plan':'Completar mi plan'}» para revisarla y guardarla.</span></p>}
+          <CampaignProgress start={plan.start} end={plan.end} simulated={plan.fromSimulation || plan.durationFromSimulation} />
+          {plotEvents.length>0&&<div className="sowing-personal-calendar"><button type="button" className="sowing-calendar-toggle" aria-expanded={ownCalendarOpen} aria-controls="siembra-calendar" onClick={()=>toggleDisclosure('calendar')}><CalendarDays size={20} aria-hidden="true"/>Ver mis fechas en calendario<ChevronDown size={18} aria-hidden="true"/></button><div id="siembra-calendar" hidden={!ownCalendarOpen}>{ownCalendarOpen&&<Suspense fallback={<p role="status">Abriendo tu calendario…</p>}><CalendarGrid events={plotEvents} initialDate={personalDate} resetToInitial fillHeight={false} embedded title="Las fechas de tu cultivo" eventDetailLabel="Detalle del calendario de la parcela" legendItems={[{color:'var(--zs-info)',label:'Siembra'},{color:'var(--zs-warning)',label:'Fin aproximado'}]}/></Suspense>}</div></div>}
+        </>}
+      </DashboardPanel>
+    </AgriculturalCalendar>
 
-    <AgriculturalCalendar key={lot.id} guide={data.guia_agricola} plot={lot} plan={plan} onEditPlan={()=>{openPlan();document.getElementById('sowing-main-plan')?.scrollIntoView({block:'start'});}}/>
-
-    <div className="sowing-optional-heading"><h2>Si necesitas más información</h2><p>Abre sólo la opción que te ayude en este momento.</p></div>
     <SowingDisclosure id="sowing-saved-results" title="Consultar simulaciones guardadas" description={hasSample?`${muestra} ${muestra===1?'cálculo disponible':'cálculos disponibles'} de ${baseYearNum}. Son estimaciones, no cosechas reales.`:'Consulta los cálculos que ya hiciste para esta parcela.'} icon={BarChart3} open={historyOpen} onToggle={()=>toggleDisclosure('history')}>
-      <div className="sowing-history-heading"><div><h3>Resultados que ya calculaste</h3><p>Sirven para revisar tus pruebas. Para analizar el rendimiento de tu parcela, abre la sección Rendimiento.</p></div><button type="button" className="sowing-secondary" onClick={()=>onNavigate?.('yield')}>Ir a Rendimiento <ArrowUpRight size={18} aria-hidden="true"/></button></div>
+      <div className="sowing-history-heading"><div><h3>Resultados que ya calculaste</h3><p>Estimaciones guardadas por fecha de ejecución.</p></div><button type="button" className="sowing-secondary" onClick={()=>onNavigate?.('yield')}>Ir a Rendimiento <ArrowUpRight size={18} aria-hidden="true"/></button></div>
       <div className="sowing-history-filters"><label className="sowing-filter">Año en que hiciste las simulaciones<select aria-label="Año de las simulaciones" value={baseYearNum} disabled={editing} onChange={event=>onSelectYear?.(Number(event.target.value))}>{years.map(year=><option key={year} value={year}>{year}</option>)}</select></label>{hasSample&&<label className="sowing-filter">Ordenar resultados<select aria-label="Ordenar simulaciones guardadas" value={historyOrder} onChange={event=>setHistoryOrder(event.target.value)}><option value="recientes">Más recientes primero</option><option value="mayor">Mayor rendimiento primero</option><option value="menor">Menor rendimiento primero</option></select></label>}</div>
       <p className="sowing-year-help">Este año sólo filtra los cálculos guardados. Las fechas de tu cultivo son las que registraste en el plan.</p>
       {hasSample&&historyRows.length?<><p className="sowing-help">Pulsa un resultado para entender qué significa. «t/ha» significa toneladas por cada hectárea.</p><ul className="sowing-history-list" aria-label="Simulaciones guardadas de esta parcela">{visibleHistory.map(row=><li key={row.id}><button type="button" className="sowing-result" aria-label={`Ver explicación de simulación #${row.id}`} onClick={()=>explainRun(row)}><span className="sowing-result-copy"><strong>{row.nombre}</strong><span>Calculada: {row.fechaTexto}</span><span>{row.variedad==='Variedad no conservada'?'Esta simulación no guardó la variedad':row.variedad}</span></span><span className="sowing-result-value"><strong>{formatMetricNumber(row.valor,2)} <small>t/ha</small></strong><span>Rendimiento estimado</span></span><ArrowUpRight size={20} aria-hidden="true"/></button></li>)}</ul>{historyRows.length>5&&<button type="button" className="sowing-secondary sowing-more-results" aria-expanded={disclosureOpen('all-results')} onClick={()=>toggleDisclosure('all-results')}>{disclosureOpen('all-results')?'Mostrar sólo cinco resultados':`Ver los ${historyRows.length} resultados`}</button>}

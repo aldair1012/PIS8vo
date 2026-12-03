@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { Sprout, Ruler } from 'lucide-react';
+import ParcelLandCover from '../components/ParcelLandCover';
 import '../utils/mapRuntime';
 import '../assets/map-page.css';
 import { observarTamanoMapa } from '../utils/mapAccessibility';
@@ -103,7 +104,7 @@ const terrainPopup = (plot) => `
   </div>`;
 
 export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual }) {
-  const [mapMode, setMapMode] = useState('general'); // 'general' | 'weather_live' | 'productivity' | 'terrain'
+  const [mapMode, setMapMode] = useState('general');
 
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
@@ -180,6 +181,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
     const L = window.L;
     const map = mapRef.current;
     const markerGroup = markerGroupRef.current;
+    map.closePopup();
 
     // 1. Limpiar capas previas, marcadores y capas base
     markerGroup.clearLayers();
@@ -189,7 +191,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
     if (labelsLayerRef.current) map.removeLayer(labelsLayerRef.current);
 
     // 2. Configurar capas base según el modo
-    if (mapMode === 'general') {
+    if (mapMode === 'general' || mapMode === 'landcover') {
       // Modo General: Satélite Esri + Límites híbridos
       baseLayerRef.current = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: '© Esri Satellite',
@@ -215,7 +217,12 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
         });
 
         const popupHtml = generalPopup(c);
-        const marker = L.marker([lat, lng], { icon: customIcon, title: `Parcela ${textOr(c.nombre_parcela, 'sin nombre')}` }).bindPopup(popupHtml);
+        const marker = L.marker([lat, lng], { icon: customIcon, title: `Parcela ${textOr(c.nombre_parcela, 'sin nombre')}` });
+        if (mapMode === 'landcover') {
+          marker.on('click', () => map.fire('landcoverselect', { latlng: marker.getLatLng(), plotName: c.nombre_parcela }));
+        } else {
+          marker.bindPopup(popupHtml);
+        }
         marker.addTo(markerGroup);
 
         // Dibujar capa superpuesta de polígono si el geojson está disponible
@@ -227,9 +234,11 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
                 color: MAP_COLORS.sky,
                 weight: 2.5,
                 fillColor: MAP_COLORS.sky,
-                fillOpacity: 0.2
-              }
-            }).bindPopup(popupHtml);
+                fillOpacity: mapMode === 'landcover' ? 0 : 0.2
+              },
+              interactive: mapMode !== 'landcover'
+            });
+            if (mapMode !== 'landcover') polygonLayer.bindPopup(popupHtml);
             markerGroup.addLayer(polygonLayer);
           } catch (err) {
             console.error("Error drawing geojson in general mode:", err);
@@ -372,6 +381,9 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
   const handleSelectPlot = (c) => {
     if (!mapRef.current) return;
     setCultivoElegidoId(c.id);
+    if (mapMode === 'landcover') {
+      mapRef.current.fire('landcoverselect', { latlng: window.L.latLng(Number(c.latitud), Number(c.longitud)), plotName: c.nombre_parcela });
+    }
     mapRef.current.flyTo([parseFloat(c.latitud), parseFloat(c.longitud)], 15, {
       duration: 1.5
     });
@@ -396,7 +408,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
           <div className="map-legend" role="group" aria-label="Leyenda del clima en vivo">
             <p className="map-legend-title">Clima en vivo</p>
             <div className="map-legend-item">{swatch('map-legend-dot', MAP_COLORS.sky)}<span>Haz clic en una parcela o en el mapa</span></div>
-            <div className="map-legend-item"><span>Datos puntuales de Open-Meteo</span></div>
+            <div className="map-legend-item"><span>Clima en el punto seleccionado</span></div>
           </div>
         );
       case 'productivity':
@@ -425,6 +437,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
   const getModeDescription = () => {
     switch (mapMode) {
       case 'general': return 'Vista satelital para ubicar tus parcelas y revisar sus linderos.';
+      case 'landcover': return 'Clasificación satelital histórica por punto. Una zona agrícola puede incluir distintos cultivos.';
       case 'weather_live': return 'Consulta temperatura, lluvia, humedad y viento en cualquier punto del mapa.';
       case 'productivity': return 'Colorea las parcelas según su superficie registrada. El rendimiento se estima en Rendimiento.';
       case 'terrain': return 'Mapa topográfico con curvas de nivel para interpretar el relieve de la zona.';
@@ -440,7 +453,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
   const plotsWithPh = geolocated.filter(plot => numberText(plot.ph, 1)).length;
 
   return (
-    <div className="map-page-shell">
+    <div className={mapMode === 'landcover' ? 'map-page-shell map-page-shell--cover' : 'map-page-shell'}>
       <div className="map-page-heading">
         <div>
           <p className="map-eyebrow">Ubicación y terreno</p>
@@ -456,6 +469,7 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
             onChange={(e) => setMapMode(e.target.value)}
           >
             <option value="general">Vista satelital</option>
+            <option value="landcover">Cobertura del terreno · 2021</option>
             <option value="weather_live">Clima en vivo</option>
             <option value="productivity">Superficie y suelo</option>
             <option value="terrain">Relieve y terreno</option>
@@ -465,9 +479,11 @@ export default function MapPage({ cultivos, setCultivoElegidoId, setVistaActual 
 
       <div className="map-page-description-bar" aria-live="polite">{getModeDescription()}</div>
 
+      {mapMode === 'landcover' && <ParcelLandCover mapRef={mapRef} />}
+
       {mapMode === 'weather_live' && (
         <div className="map-weather-guide">
-          <strong>Clima en vivo.</strong> Haz clic en el mapa o en una parcela para consultar temperatura, lluvia, humedad y viento. Los datos provienen de Open-Meteo.
+          <strong>Clima en vivo.</strong> Haz clic en el mapa o en una parcela para consultar temperatura, lluvia, humedad y viento.
         </div>
       )}
 
@@ -601,9 +617,8 @@ const showWeatherPopup = async (L, map, lat, lng, title, latlng) => {
           <div class="map-weather-cell"><span>Humedad</span><strong>${humidity}%</strong></div>
           <div class="map-weather-cell"><span>Lluvia</span><strong>${precipitation} mm</strong></div>
           <div class="map-weather-cell"><span>Viento</span><strong>${wind} km/h</strong></div>
-          <div class="map-weather-cell"><span>Fuente</span><strong><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a></strong></div>
         </div>
-        <p class="map-weather-source">Datos actuales de Open-Meteo. La ubicación se aproxima con OpenStreetMap.</p>
+        <p class="map-weather-source">Ubicación aproximada. <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">© Open-Meteo</a></p>
       </div>
     `);
   } catch {

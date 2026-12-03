@@ -33,7 +33,7 @@ function matchStage(text) {
   return null;
 }
 
-export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNota, forecast, soilWater, balance, stage, thermal, today, ask, riskIndex, lowRainProb, usefulWater }) {
+export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNota, forecast, soilWater, balance, stage, thermal, today, ask, riskIndex, lowRainProb, usefulWater, timelineFenologico }) {
   const validProbs = (Array.isArray(forecast) ? forecast : [])
     .map(day => day?.prob_precipitacion_pct)
     .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
@@ -56,25 +56,32 @@ export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNo
   const officialRisk = riskIndex?.estado && riskIndex.estado !== 'no_disponible' && riskIndex.nivel
     ? riskIndex.nivel
     : null;
-  const risk = officialRisk || (signals.length === 0 ? 'Bajo' : signals.length === 1 ? 'Moderado' : 'Alto');
+  const hasSignals = ensoIndex != null || soilWater != null || minProb != null || balance?.complete;
+  const risk = officialRisk || (!hasSignals ? 'Sin dato' : signals.length === 0 ? 'Bajo' : signals.length === 1 ? 'Moderado' : 'Alto');
   const riskDetail = officialRisk
     ? (riskIndex.motivo || riskIndex.descripcion || 'Índice publicado por el sistema')
-    : (signals.length ? `Señales: ${signals.join(' · ')}` : 'Sin señales desfavorables en los datos disponibles');
+    : (signals.length ? `Señales: ${signals.join(' · ')}` : hasSignals ? 'Sin señales desfavorables en los datos disponibles' : 'Faltan datos para evaluar el riesgo.');
   const rainProb = lowRainProb !== null && lowRainProb !== undefined && Number.isFinite(Number(lowRainProb)) ? Number(lowRainProb) : minProb;
-  const waterValue = usefulWater !== null && usefulWater !== undefined && Number.isFinite(Number(usefulWater)) ? Number(usefulWater) : soilWater;
-  const waterIsOfficial = waterValue !== soilWater;
+  const waterIsOfficial = usefulWater != null && usefulWater !== '' && Number.isFinite(Number(usefulWater));
+  const waterValue = waterIsOfficial ? Number(usefulWater) : soilWater;
+
+  const apiStage = Array.isArray(timelineFenologico) && timelineFenologico.find(etapa => etapa?.estado === 'actual');
+  const apiStageCode = matchStage(apiStage?.etapa);
 
   const thermalStage = (thermal?.hitos || [])
     .filter(hit => hit?.fecha && hit.fecha <= (today || '') && matchStage(hit.etapa))
     .map(hit => matchStage(hit.etapa))
     .pop();
-  const currentStage = thermalStage || matchStage(stage?.valor);
-  const stageOrigin = thermalStage ? 'estimación térmica' : stage?.valor ? 'tu observación de campo' : null;
+
+  const observedStage = matchStage(stage?.valor);
+  const currentStage = observedStage || apiStageCode || thermalStage;
+  const stageOrigin = observedStage ? 'tu observación de campo'
+    : apiStageCode ? 'etapa orientativa' : 'estimación térmica';
 
   const askAbout = (question) => ask?.(question);
 
   return (
-    <section className="climate-status-panel" aria-labelledby="climate-status-title">
+    <section className="climate-status-panel parcel-panel" aria-labelledby="climate-status-title">
       <div className="climate-status-topline">
         <span className="climate-status-kicker">LECTURA DE LA PARCELA</span>
         <h2 id="climate-status-title">Estado del clima y del cultivo</h2>
@@ -88,7 +95,7 @@ export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNo
         >
           <Waves size={22} aria-hidden="true" />
           <span className="climate-status-card-body">
-            <strong className="climate-status-value climate-status-value--risk">{phase} <em>({phaseTag})</em></strong>
+            <strong className={`climate-status-value${warmPacific || ensoEstado === 'Anomalía fría' ? ' climate-status-value--risk' : ''}`}>{phase} <em>({phaseTag})</em></strong>
             <span className="climate-status-label">ESTADO ENSO</span>
             <span className="climate-status-detail">{ensoEstado ?? 'Sin dato'}{enso?.periodo ? ` · ${enso.periodo}` : ''}</span>
             <span className="climate-reading-note">{ensoNota}</span>
@@ -103,9 +110,9 @@ export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNo
         >
           <CloudRain size={22} aria-hidden="true" />
           <span className="climate-status-card-body">
-            <strong className="climate-status-value">{nf(rainProb)} <small>%</small></strong>
+            <strong className="climate-status-value">{nf(rainProb)}{rainProb != null && <small> %</small>}</strong>
             <span className="climate-status-label">PROB. LLUVIA MÍNIMA</span>
-            <span className="climate-status-delta">máx. {nf(maxProb)} % en 7 días</span>
+            {maxProb != null && <span className="climate-status-delta">máx. {nf(maxProb)} % en 7 días</span>}
           </span>
           <span className="climate-reading-title">Probabilidad del pronóstico</span>
         </button>
@@ -117,7 +124,7 @@ export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNo
         >
           <Droplets size={22} aria-hidden="true" />
           <span className="climate-status-card-body">
-            <strong className="climate-status-value">{nf(waterValue)} <small>{waterIsOfficial ? 'mm' : '%'}</small></strong>
+            <strong className="climate-status-value">{nf(waterValue)}{waterValue != null && <small> {waterIsOfficial ? 'mm' : '%'}</small>}</strong>
             <span className="climate-status-label">{waterIsOfficial ? 'AGUA ÚTIL INICIAL' : 'AGUA EN SUELO 0–10 CM'}</span>
             <span className="climate-status-delta">{waterIsOfficial ? 'modelo del sistema' : 'del volumen · estimación, no sensor'}</span>
           </span>
@@ -127,6 +134,7 @@ export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNo
         <button
           type="button"
           className="climate-status-card climate-status-risk"
+          data-elevated={/moderad|alt[oa]|elevad|cr[ií]tic/i.test(risk)}
           onClick={() => askAbout(officialRisk
             ? `Explica el índice de riesgo ${risk.toLowerCase()} publicado para mi parcela y qué señales lo sustentan. Aclara su alcance y vigencia.`
             : `Resume por qué la lectura compuesta de señales de mi parcela es de riesgo ${risk.toLowerCase()}: Pacífico, probabilidad de lluvia, agua en suelo y balance lluvia menos ET₀. Aclara que no es una alerta oficial.`)}
@@ -148,7 +156,7 @@ export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNo
         <div className="climate-crop-grid climate-stage-rail">
           <p className="climate-stage-caption">
             {currentStage
-              ? <>Etapa señalada por {stageOrigin}: <strong>{stage?.valor || STAGES.find(item => item.code === currentStage)?.label}</strong>.</>
+              ? <>Etapa señalada por {stageOrigin}: <strong>{observedStage ? stage.valor : STAGES.find(item => item.code === currentStage)?.label}</strong>{observedStage && stage.fecha ? ` · ${stage.fecha}` : ''}.</>
               : 'Sin etapa confirmada: regístrala en Tu cultivo y tus observaciones para seguir el ciclo.'}
           </p>
           <ol className="climate-stage-list">
@@ -168,7 +176,6 @@ export default function ClimateStatusPanel({ enso, ensoEstado, ensoIndex, ensoNo
       </div>
 
       <p className="climate-status-source">
-        Fuentes: NOAA (índice del Pacífico) · Open-Meteo (pronóstico y suelo) · catálogo agronómico local.
         Indicadores orientativos construidos con los datos disponibles: no son alertas oficiales ni pronósticos de pérdida de cosecha.
       </p>
     </section>

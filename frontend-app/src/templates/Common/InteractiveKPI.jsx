@@ -1,8 +1,10 @@
 import React from 'react';
+import { Info } from 'lucide-react';
 import { indiceKpiSeguro } from '../../utils/kpiState';
+import usePanelMotion from '../../hooks/usePanelMotion';
 
 const MISSING_VALUE_PATTERN = /^(?:-|—|n\/a|na|sin\s+dato(?:s)?|no\s+disponible|pendiente)$/i;
-const KPI_SLIDE_HEIGHT = 104;
+const ROTATION_MS = 8000;
 
 function flattenRenderableText(value) {
   if (value === null || value === undefined || typeof value === 'boolean') return '';
@@ -51,8 +53,8 @@ export default function InteractiveKPI({
 }) {
   const componentId = React.useId().replace(/:/g, '');
   const [activeIndex, setActiveIndex] = React.useState(0);
-
-
+  const [hovered, setHovered] = React.useState(false);
+  const readingRef = React.useRef(null);
 
   const normalizedSlides = (propSlides || [
     {
@@ -100,7 +102,12 @@ export default function InteractiveKPI({
   const activeSlideIsEmpty = isMissingMetricValue(activeSlide.value, activeSlide);
   const activeMetricState = getMetricState(activeSlide);
 
-  // Los indicadores no cambian de significado sin intervención del usuario.
+  usePanelMotion(readingRef, activeSlide.title);
+  React.useEffect(() => {
+    if (!hasRenderableSlides || slideCount !== 3 || hovered) return;
+    const timer = window.setTimeout(() => setActiveIndex((visibleIndex + 1) % slideCount), ROTATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [slideCount, hasRenderableSlides, hovered, visibleIndex]);
 
   // Helper to render versatile SVG Mini Charts (Line, Bar, Donut Ring)
   const renderMiniChart = (chartConfig, defaultColor = 'var(--zs-primary)') => {
@@ -246,13 +253,19 @@ export default function InteractiveKPI({
   if (!hasRenderableSlides) return null;
   const canExplain = typeof onClick === 'function' || typeof onExplain === 'function' || typeof activeSlide.onClick === 'function';
 
+  const valueLength = flattenRenderableText(activeSlide.value).length;
+  const sizeClass = valueLength >= 18 ? 'kpi-value-long' : valueLength >= 10 ? 'kpi-value-compact' : '';
+
   return (
     <div
       className={`kpi-card kpi-card-state-${activeMetricState} ${activeSlideIsEmpty ? 'kpi-card-empty' : ''}`}
       data-kpi-state={activeMetricState}
-      title={tooltip}
+      onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(true); }}
+      onPointerLeave={() => setHovered(false)}
+      onPointerCancel={() => setHovered(false)}
+      title={activeSlide.explanation?.descripcion_tecnica || tooltip}
       role="group"
-      aria-label={tooltip || activeSlide.title}
+      aria-label={activeSlide.title}
       style={{
         animationDelay: `${delay * 60}ms`,
         cursor: (onClick || onExplain || activeSlide.onClick || activeSlide.explanation) ? 'pointer' : 'default',
@@ -271,51 +284,22 @@ export default function InteractiveKPI({
         <div className={`kpi-icon-wrapper ${iconClass} kpi-icon-state-${activeMetricState}`}>
           {icon}
         </div>
-        <span className="kpi-heading-title">{canExplain ? <button type="button" className="kpi-explain-title" aria-label={`Ver explicación de ${activeSlide.title}`} onClick={event => { event.stopPropagation(); handleCardClick(event); }}>{activeSlide.title}</button> : activeSlide.title}</span>
+        <span className="kpi-heading-title">{canExplain ? <button type="button" className="kpi-explain-title" aria-label={`Ver explicación de ${activeSlide.title}`} onClick={event => { event.stopPropagation(); handleCardClick(event); }}>{activeSlide.title} <Info size={14} className="data-info-icon" aria-hidden="true" /></button> : activeSlide.title}</span>
         <div className="kpi-heading-status">
           {activeSlide.severity?.label && <span className={`kpi-severity kpi-severity--${activeSlide.severity.level}`}><span aria-hidden="true">⚠</span> {activeSlide.severity.label}</span>}
         </div>
       </div>
 
-      {/* Middle Viewport: Vertical Slide Track for Title, Value & Sparkline */}
       <div className="kpi-carousel-wrapper">
-        <div
-          className="kpi-carousel-track"
-          style={{
-            transform: `translateY(-${visibleIndex * KPI_SLIDE_HEIGHT}px)`,
-            transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)'
-          }}
-        >
-          {slides.map((slide, idx) => {
-            return (
-              <div key={idx} className="kpi-carousel-slide" aria-hidden={idx !== visibleIndex}>
-                <div className="kpi-main-body">
-                  <div className={`kpi-value-row ${isMissingMetricValue(slide.value, slide) ? 'kpi-value-row-empty' : ''}`}>
-                    {isMissingMetricValue(slide.value, slide) ? (
-                      <span className="kpi-empty-value" style={valueStyle}>
-                        <span className="kpi-empty-value-icon" aria-hidden="true">—</span>
-                        <span>Sin datos</span>
-                      </span>
-                    ) : (
-                      <span className={`kpi-value ${valueClass} ${typeof slide.value === 'string' ? 'kpi-value-text' : ''} ${flattenRenderableText(slide.value).length >= 18 ? 'kpi-value-long' : flattenRenderableText(slide.value).length >= 10 ? 'kpi-value-compact' : ''}`} style={valueStyle}>
-                        {slide.value}
-                      </span>
-                    )}
-
-                    {!isMissingMetricValue(slide.value, slide) && renderMiniChart(
-                      slide.miniChart || slide.sparklineData,
-                      slide.progressColor || progressColor
-                    )}
-                  </div>
-                  {isMissingMetricValue(slide.value, slide) && (
-                    <div className="kpi-empty-hint">
-                      {slide.emptyHint || 'Este indicador requiere datos del lote o una nueva simulación.'}
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+        <div ref={readingRef} className="kpi-carousel-slide">
+          <div className="kpi-main-body">
+            <div className="kpi-value-row">
+              <span className={`kpi-value ${valueClass} ${sizeClass} ${typeof activeSlide.value === 'string' ? 'kpi-value-text' : ''}`} style={valueStyle}>
+                {activeSlide.value}
+              </span>
+              {renderMiniChart(activeSlide.miniChart || activeSlide.sparklineData, activeSlide.progressColor || progressColor)}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -340,14 +324,7 @@ export default function InteractiveKPI({
           )}
         </div>
       )}
-      {activeSlideIsEmpty && (
-        <div className="kpi-empty-footer">
-          <span className="kpi-empty-footer-dot" aria-hidden="true" />
-          <span>{activeSlide.explanation?.fuente ? `Fuente: ${activeSlide.explanation.fuente}` : 'Fuente pendiente de completar'}</span>
-        </div>
-      )}
       {slides.length > 1 && <div className="kpi-switcher" role="group" aria-label={`Indicadores de ${activeSlide.title}`}><span>{visibleIndex + 1} / {slideCount}</span><div className="kpi-carousel-dots">{slides.map((slide, idx) => <button type="button" key={idx} className={`kpi-dot ${idx === visibleIndex ? 'active' : ''}`} aria-label={`Mostrar ${slide.title}, indicador ${idx + 1} de ${slideCount}`} aria-pressed={idx === visibleIndex} onClick={(event) => { event.stopPropagation(); setActiveIndex(idx); }} />)}</div></div>}
-      {canExplain && <span className="kpi-explain-hint">Toca la tarjeta para entender este dato</span>}
     </div>
   );
 }

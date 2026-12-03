@@ -10,7 +10,7 @@ export default function ReferenciaMensualEspac({ provincia, fechas }) {
   const locales = referencia.celdas.filter(c => normalizar(c.provincia) === normalizar(provincia) && c.tipo_maiz === producto);
   const maximo = Math.max(1, ...locales.map(c => c.mediana + referencia.bandas[1].margen));
   return <section className="field-evidence"><h3>Rendimiento histórico por mes de siembra</h3>
-    <p>ESPAC 2025 · {provincia || 'Provincia por identificar'}. Las diferencias entre meses también recogen diferencias de manejo y terreno.</p>
+    <p>Campaña 2025 · {provincia || 'Provincia por identificar'}. Las diferencias entre meses también recogen diferencias de manejo y terreno.</p>
     <label>Producto de la encuesta <select value={producto} onChange={e => setProducto(e.target.value)}><option value="">Elige el grano que vas a cosechar</option><option value="duro_seco">Maíz duro seco</option><option value="suave_seco">Maíz suave seco</option></select></label>
     {producto && <p><strong>Referencia inicial por tipo de grano · {fmt(referencia.base_por_tipo[producto])} t/ha.</strong> Es la mediana ponderada del conjunto de ajuste de 2025. Obtuvo menor error en las dos comparaciones entre ediciones. Para las fechas elegidas se muestran también las medianas locales disponibles.</p>}
     {producto && fechas.map((fecha, i) => {
@@ -33,6 +33,6 @@ export default function ReferenciaMensualEspac({ provincia, fechas }) {
           {' '}Usar únicamente el tipo de grano dio {fmt(r.mae_base_por_tipo_t_ha)} t/ha de error en esos mismos casos.
           {' '}{r.bandas.map(b => `La banda nominal del ${100*b.nivel} % incluyó ${fmt(100*b.incluidas/r.evaluados)} %`).join('. ')}.</p>)}
       <p>Son comparaciones retrospectivas entre encuestas. Las combinaciones de provincia, producto y mes sin referencia suficiente quedaron fuera.</p>
-      <a href={contraste.fuente_2024}>Microdatos INEC 2024</a> · <a href={referencia.fuente}>Microdatos INEC 2025</a></details>
+      </details>
   </section>;
 }

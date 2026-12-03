@@ -1,13 +1,11 @@
 import EChart from '../../components/EChart';
 import { financeNumber } from '../../utils/financeBudget';
-import { chartPalette, getChartBase, getChartTooltip, getDashboardChartColors } from '../../utils/chartConfig';
+import { getChartBase, getChartTooltip, getDashboardChartColors } from '../../utils/chartConfig';
 import useTema from '../../hooks/useTema';
-
-// Misma paleta que el resto de gráficos: el maíz solo marca hitos puntuales.
-const colorPalette = chartPalette;
 
 export default function CostBreakdown({ items = [] }) {
   const theme = getDashboardChartColors(useTema());
+  const colorPalette = theme.series;
   const expenseItems = items.filter(item => !item.is_total && Number(item.amount) < 0);
   const totalExpenses = expenseItems.reduce((total, item) => total + Math.abs(item.amount), 0);
   const netMargin = financeNumber(items.find(item => item.label === 'Margen Neto')?.amount);

@@ -136,3 +136,13 @@
   .zeasys-workspace .sowing-dashboard .sowing-plan-actions > button { width:100%; }
 }
 @media(prefers-reduced-motion:reduce) { .zeasys-workspace .sowing-dashboard button { transition:none; } }
+.sowing-overview { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+.sowing-overview > * { min-width:0; }
+@media (min-width:1200px) {
+  .sowing-overview { grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); }
+  .zeasys-workspace .sowing-overview .ag-calendar-months { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:0; }
+  .zeasys-workspace .sowing-overview .ag-calendar-month { padding-inline:8px; }
+  .zeasys-workspace .sowing-overview .sowing-dates { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zeasys-workspace .sowing-overview .sowing-date { display:grid; align-content:start; gap:4px; }
+  .zeasys-workspace .sowing-overview .sowing-plan-fields { grid-template-columns: minmax(0,1fr); }
+}

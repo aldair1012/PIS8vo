@@ -65,8 +65,8 @@ for (const theme of ['light', 'dark']) {
       await expect(panel).toContainText('120 días');
       await expect(panel).toContainText('no estima toneladas de choclo ni de forraje');
       const card = panel.getByRole('article', { name: 'INIAP 101 Blanco Harinoso Precoz', exact: true });
-      await card.getByText('Fuentes y requisitos publicados', { exact: true }).click();
-      await expect(card.getByRole('link').first()).toHaveAttribute('href', /iniap.*#page=15/);
+      await card.getByText('Requisitos de manejo', { exact: true }).click();
+      await expect(card.getByRole('link')).toHaveCount(0);
       const bounds = await panel.boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);

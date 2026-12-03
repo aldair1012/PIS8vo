@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import usePanelMotion from '../hooks/usePanelMotion';
 import * as echarts from 'echarts/core';
 import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { AriaComponent, GridComponent, LegendComponent, TitleComponent, TooltipComponent } from 'echarts/components';
@@ -11,6 +12,7 @@ echarts.registerLocale('ES', localeES);
 export default function EChart({ option, className, style, onClick, ariaLabel }) {
   const nodeRef = useRef(null);
   const chartRef = useRef(null);
+  usePanelMotion(nodeRef);
 
   useEffect(() => {
     if (!nodeRef.current) return undefined;

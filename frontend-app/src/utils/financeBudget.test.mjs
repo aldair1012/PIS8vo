@@ -1,6 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { financeNumber, financeInputNumber, financeInputText, financeBudgetPreview, financeSourceLabel } from './financeBudget.js';
+import { financeNumber, financeInputNumber, financeInputText, financeBudgetPreview, financeSourceLabel, financeIndicators } from './financeBudget.js';
+
+test('rentabilidad distingue pérdidas, ceros e importes ausentes', () => {
+  const missing = financeIndicators({ kpis: null });
+  assert.equal(missing.margenNeto, null);
+  assert.equal(missing.beneficioCosto, null);
+  const zeroCost = financeIndicators({ costo_total: 0, kpis: { ingreso_bruto: 500 } });
+  assert.equal(zeroCost.costoTotal, 0);
+  assert.equal(zeroCost.beneficioCosto, null);
+  const loss = financeIndicators({ costo_total: 60, waterfall_costos: [{ label: 'Ingreso Bruto', amount: 0 }], kpis: { ingreso_bruto: 500, margen_neto: -60 } });
+  assert.equal(loss.ingresoBruto, 0);
+  assert.equal(loss.margenNeto, -60);
+  assert.equal(loss.beneficioCosto, 0);
+});
 
 const inputs = { precioMaizQq: '20', rendimientoQq: '100', costoSemilla: '10', costoFert: '20', costoRiego: '0', costoProteccion: '0', otrosVar: '0', costosFijos: '20' };
 

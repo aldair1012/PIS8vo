@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { Sprout, ExternalLink } from 'lucide-react';
+import { Sprout } from 'lucide-react';
 import { simulacionService } from '../services/api';
 import { parseSimulationNumber } from '../utils/simulationInput';
 import '../assets/variedades.css';
@@ -12,7 +12,6 @@ const estados = {
 };
 
 function FichaVariedad({ ficha, sinTitulo = false }) {
-  const fuentes = [...new Map(ficha.fuentes.map((fuente) => [`${fuente.id}-${fuente.pagina_pdf ?? ''}`, fuente])).values()];
   return <article className="variedad-ficha" aria-label={ficha.nombre}>
     {!sinTitulo && <h4>{ficha.nombre}</h4>}
     <p>{ficha.tipo_grano_documentado}</p>
@@ -24,7 +23,7 @@ function FichaVariedad({ ficha, sinTitulo = false }) {
     {ficha.cosecha_orientativa_dias !== null && <p>Cosecha orientativa publicada: <strong>{ficha.cosecha_orientativa_dias} días</strong> para el uso consultado. El clima y el manejo pueden cambiar esa duración.</p>}
     <p className="variedad-soporte">{ficha.soporte_modelo.nota}</p>
     <details className="variedad-fuentes">
-      <summary>Fuentes y requisitos publicados</summary>
+      <summary>Requisitos de manejo</summary>
       {ficha.manejo_referencial.map((guia, index) => <p key={index}>
         {guia.concepto === 'densidad_plantas_ha'
           ? `Densidad de referencia: ${guia.valor.toLocaleString('es-EC')} plantas/ha.`
@@ -32,11 +31,6 @@ function FichaVariedad({ ficha, sinTitulo = false }) {
         {' '}{guia.alcance}
       </p>)}
       {ficha.notas.map((nota, index) => <p key={index}>{nota}</p>)}
-      <ul>{fuentes.map((fuente) => <li key={`${fuente.id}-${fuente.pagina_pdf ?? ''}`}>
-        <a href={`${fuente.url}${fuente.pagina_pdf ? `#page=${fuente.pagina_pdf}` : ''}`} target="_blank" rel="noopener noreferrer">
-          {fuente.titulo}{fuente.pagina_pdf ? ` · página PDF ${fuente.pagina_pdf}` : ''}<ExternalLink size={13} aria-hidden="true" />
-        </a>{fuente.alcance && <span>{fuente.alcance}</span>}
-      </li>)}</ul>
     </details>
   </article>;
 }
@@ -88,7 +82,7 @@ export default function EvaluacionVariedades({ cultivoId, ph, disabled = false }
       {vigente?.error && <p role="alert">{vigente.error}</p>}
       {resultado && <div aria-live="polite">
         {resultado.actual?.nombre !== resultado.variedad_registrada && <p>Nombre guardado en la parcela: <strong>{resultado.variedad_registrada || 'Sin nombre registrado'}</strong>.</p>}
-        {resultado.contexto.altitud_dem?.valor != null && <p>Altitud estimada para la comparación: {resultado.contexto.altitud_dem.valor} m s. n. m. · {resultado.contexto.altitud_dem.fuente} · malla de 90 m.</p>}
+        {resultado.contexto.altitud_dem?.valor != null && <p>Altitud estimada para la comparación: {resultado.contexto.altitud_dem.valor} m s. n. m. · malla de 90 m.</p>}
         {resultado.contexto.altitud_registrada_m === null && resultado.contexto.altitud_dem?.valor == null && <p>Falta la altitud registrada de la parcela. Puedes completarla en Mis parcelas para comparar los intervalos de las fichas.</p>}
         {resultado.actual ? <FichaVariedad ficha={resultado.actual} /> : <p>No hay una ficha específica para este nombre. Puedes conservar tu variedad local; todavía falta documentar sus condiciones de adaptación.</p>}
         <h3 className="variedades-subtitulo">Otras variedades con coincidencias documentadas</h3>

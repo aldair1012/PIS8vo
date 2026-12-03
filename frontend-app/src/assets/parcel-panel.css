@@ -1,0 +1,282 @@
+/* Resúmenes de parcela. Los gráficos conservan un lienzo liso para leer sus ejes. */
+.zeasys-workspace {
+  --parcel-ground: var(--zi-forest-900);
+  --parcel-ink: var(--zi-paper-50);
+  --parcel-muted: #c4d4c6;
+  --parcel-accent: var(--zi-leaf-400);
+  --parcel-warning: #ffc47d;
+  --parcel-line: #496350;
+  --parcel-tile: rgb(32 61 43 / 76%);
+  --parcel-hover: #294b35;
+  --parcel-contour: rgb(159 200 98 / 13%);
+  --parcel-chart: #202b24;
+  --parcel-contours:
+    repeating-radial-gradient(ellipse at 84% -65%, transparent 0 42px, var(--parcel-contour) 43px, transparent 44px 74px),
+    repeating-radial-gradient(ellipse at -14% 165%, transparent 0 68px, var(--parcel-contour) 69px, transparent 70px 102px);
+}
+
+body.light-theme .zeasys-workspace {
+  --parcel-ground: #edf2e9;
+  --parcel-ink: var(--zi-forest-850);
+  --parcel-muted: #475b4b;
+  --parcel-accent: var(--zi-forest-600);
+  --parcel-warning: #814900;
+  --parcel-line: #b5c8b5;
+  --parcel-tile: rgb(251 253 247 / 76%);
+  --parcel-hover: #fcfdf9;
+  --parcel-contour: rgb(52 92 80 / 13%);
+  --parcel-chart: #fafbf7;
+}
+
+/* La franja superior identifica cada grupo. La parte de lectura y los ejes
+   quedan sobre un color uniforme, también en cuadros largos y formularios. */
+.zeasys-workspace {
+  --parcel-sheet: linear-gradient(to bottom, transparent, var(--parcel-chart) 76px),
+    var(--parcel-contours), var(--parcel-chart);
+  --parcel-input: color-mix(in srgb, var(--parcel-chart) 92%, var(--parcel-ink));
+}
+
+.zeasys-workspace :is(.dashboard-view, .history-page, .simulation-workbench, .map-page-shell, .cultivos-workspace) .glass-panel {
+  --zi-panel-bg: var(--parcel-sheet);
+}
+
+.zeasys-workspace :is(.dashboard-view, .history-page, .simulation-workbench, .cultivos-workspace, .map-page-shell, .settings-page)
+  :is(.ydp-panel, .ag-calendar, .climate-panel, .climate-plot, .sowing-disclosure, .field-evidence,
+      .ydp-record-link, .campanas-panel, .simulation-section, .settings-card, .map-list-summary):not(.parcel-panel),
+.zeasys-workspace .settings-card,
+.zeasys-workspace dialog.registro-campo {
+  background: var(--parcel-sheet);
+  color: var(--parcel-ink);
+  border: 1px solid var(--parcel-line);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+.zeasys-workspace :is(.ydp-chart, .climate-history-chart, .chart-wrapper, .simulation-data-scroll) {
+  background-color: var(--parcel-chart);
+  border-radius: 8px;
+}
+
+.zeasys-workspace .parcel-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--parcel-line);
+}
+.zeasys-workspace .parcel-jumps a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--parcel-accent);
+  font-size: .875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.zeasys-workspace .parcel-jumps a:hover { background: var(--parcel-tile); }
+.zeasys-workspace :is(.dashboard-view, .registro-campo) [id] { scroll-margin-block-start: 12px; }
+.zeasys-workspace .climate-heading > .data-header-actions { display: flex; gap: 8px; }
+.zeasys-workspace .ag-calendar .ag-calendar-month-detail { margin-top: 16px; }
+
+.zeasys-workspace :is(.calendar-grid, .simulation-harvest, .ag-calendar-month-detail) {
+  --zs-inset-surface: var(--parcel-input);
+  --surface-elevated: var(--parcel-chart);
+  --border-subtle: var(--parcel-line);
+  color: var(--parcel-ink);
+  background: var(--parcel-sheet);
+  border: 1px solid var(--parcel-line);
+  border-radius: 12px;
+}
+
+.zeasys-workspace :is(.sowing-plan-form, .cultivos-create-form, .simulation-form, #presupuesto-parcela, .registro-campo) {
+  --zs-inset-surface: var(--parcel-input);
+  --zs-border-strong: var(--parcel-line);
+}
+.zeasys-workspace .simulation-harvest :is(.simulation-kicker, .simulation-yield > strong) {
+  color: var(--parcel-accent);
+}
+
+.zeasys-workspace :is(.registro-campo, .yd-field-record, .cultivos-create-form, .sowing-plan-form, .simulation-form, .campanas-registro, #presupuesto-parcela)
+  :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  border-color: var(--parcel-line);
+  background-color: var(--parcel-input);
+  color: var(--parcel-ink);
+  font-variant-numeric: tabular-nums;
+}
+.zeasys-workspace .yd-field-record .yd-measurement-grid fieldset,
+.zeasys-workspace .cultivos-create-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--parcel-line);
+  border-radius: 12px;
+  background: var(--parcel-tile);
+}
+.zeasys-workspace .yd-field-record fieldset:focus-within,
+.zeasys-workspace .yd-field-record fieldset:target {
+  border-color: var(--parcel-accent);
+}
+.zeasys-workspace .yd-field-record legend { padding-inline: 4px; color: var(--parcel-ink); font-weight: 700; }
+.zeasys-workspace .yd-field-record .yd-measurement-grid fieldset[hidden] { display: none; }
+.zeasys-workspace .measurement-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.zeasys-workspace .measurement-filter button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--parcel-line);
+  border-radius: 8px;
+  background: var(--parcel-chart);
+  color: var(--parcel-ink);
+  cursor: pointer;
+}
+.zeasys-workspace .measurement-filter button[aria-pressed="true"] {
+  background: var(--zi-forest-700);
+  color: var(--zi-paper-50);
+  border-color: var(--parcel-accent);
+  font-weight: 700;
+}
+@media (forced-colors: active) {
+  .zeasys-workspace .measurement-filter button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+.zeasys-workspace .yd-field-record .yd-field-actions button[type="submit"] {
+  background: var(--zi-forest-700);
+  color: var(--zi-paper-50);
+  border: 1px solid var(--parcel-line);
+  min-height: 44px;
+  font-weight: 650;
+}
+.zeasys-workspace .ag-calendar {
+  --ag-inset: var(--parcel-tile);
+  --ag-reference: color-mix(in srgb, var(--parcel-accent) 14%, var(--parcel-chart));
+}
+.zeasys-workspace .ag-calendar .ag-calendar-month[aria-pressed="true"] {
+  outline-color: var(--parcel-accent);
+  background: var(--ag-reference);
+}
+.zeasys-workspace :is(.map-list-stat, .climate-day, .simulation-metric) {
+  background-color: var(--parcel-tile);
+  border-color: var(--parcel-line);
+  font-variant-numeric: tabular-nums;
+}
+
+body .zeasys-workspace :is(.history-page, .dashboard-view, .simulation-workbench)
+  :is(.kpi-card, .ydp-metric):not(.ydp-metric--feature) {
+  --kpi-card-bg: var(--parcel-sheet);
+  --kpi-card-border: var(--parcel-line);
+  --kpi-card-shadow: none;
+  --kpi-accent: var(--parcel-accent);
+}
+
+.zeasys-workspace .dashboard-view:is(.ydp-dashboard, .climate-page, .dashboard-view--finance) {
+  --an-surface: var(--parcel-chart);
+  --zi-panel-bg: var(--parcel-chart);
+}
+
+.zeasys-workspace .dashboard-view--finance > .data-view-header + .parcel-panel {
+  margin-top: 16px;
+}
+
+.zeasys-workspace .dashboard-view .parcel-panel {
+  --zs-text: var(--parcel-ink);
+  --zs-muted: var(--parcel-muted);
+  --an-muted: var(--parcel-muted);
+  min-width: 0;
+  border: 1px solid var(--parcel-line);
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 28px);
+  color: var(--parcel-ink);
+  background-color: var(--parcel-ground);
+  background-image: var(--parcel-contours);
+  box-shadow: none;
+}
+
+.zeasys-workspace .parcel-panel .parcel-panel-heading,
+.zeasys-workspace .parcel-panel .dashboard-section-heading h2 {
+  margin: 0;
+  color: var(--parcel-ink);
+  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+
+.zeasys-workspace .parcel-panel > :is(.parcel-panel-heading, .dashboard-section-heading) {
+  margin: 0 0 16px;
+}
+
+.zeasys-workspace .parcel-panel > :is(.ydp-metrics, .kpi-row) {
+  margin: 0;
+  gap: 12px;
+}
+
+body .zeasys-workspace .dashboard-view .parcel-panel :is(.kpi-card, .ydp-metric):not(.ydp-metric--feature) {
+  --kpi-card-bg: var(--parcel-tile);
+  --kpi-card-border: var(--parcel-line);
+  --kpi-card-shadow: none;
+  --zs-muted: var(--parcel-muted);
+  --ydp-accent: var(--parcel-accent);
+  --kpi-accent: var(--parcel-accent);
+  --kpi-accent-soft: color-mix(in srgb, var(--parcel-accent) 10%, transparent);
+}
+
+.zeasys-workspace .dashboard-view .parcel-panel .ydp-metric--feature {
+  --kpi-card-bg: var(--zi-forest-700);
+  --kpi-card-border: var(--zi-leaf-400);
+  --kpi-card-shadow: none;
+}
+
+.zeasys-workspace .parcel-panel .climate-now-details .climate-reading,
+.zeasys-workspace .sowing-dashboard .parcel-panel .sowing-dates {
+  background: var(--parcel-tile);
+  border: 1px solid var(--parcel-line);
+  border-radius: 12px;
+}
+
+.zeasys-workspace .parcel-panel .climate-now-details .climate-reading > svg,
+.zeasys-workspace .parcel-panel .climate-icon,
+.zeasys-workspace .parcel-panel .ydp-panel-heading > svg,
+.zeasys-workspace .parcel-panel .sowing-date-icon {
+  color: var(--parcel-accent);
+  background: transparent;
+}
+
+.zeasys-workspace .parcel-panel .climate-now-details button:hover {
+  background: var(--parcel-hover);
+  border-color: var(--parcel-accent);
+}
+
+.zeasys-workspace .parcel-panel .campaign-progress progress {
+  accent-color: var(--parcel-accent);
+}
+
+.zeasys-workspace .parcel-panel .climate-status-risk[data-elevated="true"] {
+  background: color-mix(in srgb, var(--parcel-warning) 8%, var(--parcel-tile));
+}
+
+@media (max-width: 560px) {
+  .zeasys-workspace .dashboard-view .parcel-panel {
+    padding: 16px 12px;
+    background-size: 170% 100%;
+    background-position: center;
+  }
+}
+
+@media (forced-colors: active) {
+  .zeasys-workspace .dashboard-view .parcel-panel {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .zeasys-workspace .parcel-panel :focus-visible { outline-color: Highlight; }
+}

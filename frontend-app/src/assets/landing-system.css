@@ -157,52 +157,38 @@
   color-scheme: dark;
 }
 
-/* El panel de acceso comparte el elemento con .zeasys-hero-flip-face y
-   .zeasys-hero-auth-back: el selector debe ser compuesto, no descendiente.
-   El shorthand re-afirmado elimina también el degradado claro que el legado
-   pinta como background-image (~styles.css 5754), y las alias re-fijadas
-   anulan la paleta clara que el legado declara sobre esta misma cara
-   (~styles.css 4912) para que el panel use la dirección de arte oscura
-   idéntica en ambos temas. */
-.zeasys-home.zeasys-home--light .zeasys-hero-auth-back.zeasys-login-card {
-  --home-text: hsl(111 47% 97%);         /* #f5fbf4 */
-  --home-muted: hsl(126 20% 79%);        /* #c0d5c2 */
-  --home-faint: hsl(124 15% 63%);        /* #91ae93 */
-  --home-border: hsl(115 56% 92% / .2);  /* igual que el pin unión oscuro */
-  --home-green: hsl(108 47% 69%);
-  --home-green-dark: hsl(109 30% 51%);
-  --home-blue: var(--zs-sky-300);
-  border-color: hsl(115 56% 92% / .2) !important;
-  /* El mismo degradado fotográfico que el legado pinta en oscuro
-     (styles.css ~4898): mismo cristal en ambos temas. */
-  background:
-    radial-gradient(circle at 50% 12%, rgba(182, 212, 109, .095), transparent 34%),
-    linear-gradient(145deg, rgba(7, 25, 16, .98), rgba(10, 31, 20, .96)) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 26px 64px rgba(0, 0, 0, .14) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
-  backdrop-filter: blur(18px) saturate(130%);
+/* Los colores del formulario se resuelven en su superficie, incluso ante las reglas
+   antiguas de styles.css que fijaban el color de los inputs en modo claro. */
+.zeasys-home:is(.zeasys-home--light,.zeasys-home--dark) .zea-intro-art .zeasys-login-card {
+  --auth-ink:var(--zea-ink);
+  --auth-muted:color-mix(in srgb,var(--zea-ink) 78%,var(--zea-paper));
+  --auth-accent:var(--zs-primary);
+  --auth-edge:color-mix(in srgb,var(--zea-ink) 20%,transparent);
+  --home-text:var(--auth-ink);
+  --home-muted:var(--auth-muted);
+  --home-faint:var(--auth-muted);
+  --home-green:var(--auth-accent);
+  --home-border:var(--auth-edge);
+  --home-surface:var(--zea-paper);
+  --home-surface-soft:var(--zea-ground);
+  background:var(--zea-paper) !important;
+  color:var(--auth-ink);
+  border:1px solid var(--auth-edge);
+  box-shadow:0 12px 38px color-mix(in srgb,var(--zea-ink) 12%,transparent);
+  backdrop-filter:none;
 }
-
-.zeasys-home.zeasys-home--light .zeasys-hero-auth-back .zeasys-auth-close {
-  color: hsl(111 47% 97%);
-  border-color: hsl(115 56% 92% / .26);
-  background: rgba(4, 18, 11, .48);
+.zeasys-home .zea-intro-art .zeasys-login-card::before { content:none; }
+.zeasys-home:is(.zeasys-home--light,.zeasys-home--dark) .zea-intro-art .auth-card-heading :is(h2,.platform-logo-wordmark) { color:var(--auth-ink) !important; }
+.zeasys-home .zea-intro-art .zeasys-login-card :is(.auth-card-heading p,.zeasys-register-prompt,.auth-password-hint,.auth-privacy,.zeasys-google-status) { color:var(--auth-muted); }
+.zeasys-home .zea-intro-art .zeasys-login-card .zeasys-google-status { background:var(--zea-ground); }
+.zeasys-home:is(.zeasys-home--light,.zeasys-home--dark) .zea-intro-art .zeasys-login-form input {
+  background:var(--zea-paper) !important; color:var(--auth-ink) !important;
+  border-color:color-mix(in srgb,var(--zea-ink) 44%,var(--zea-paper)) !important;
 }
-
-.zeasys-home.zeasys-home--light .zeasys-hero-auth-back .zeasys-login-card-head :is(h2, p) { color: hsl(111 47% 97%) !important; }
-.zeasys-home.zeasys-home--light .zeasys-hero-auth-back .zeasys-login-card-head p { color: hsl(126 20% 79%) !important; }
-
-.zeasys-home.zeasys-home--light .zeasys-hero-auth-back .zeasys-login-form input {
-  color: #f5f8f1 !important;
-  background: rgba(4, 18, 11, .38) !important;
-  border-color: rgba(200, 226, 200, .28) !important;
-}
-
-.zeasys-home.zeasys-home--light .zeasys-hero-auth-back .zeasys-login-form input::placeholder { color: #8fa792 !important; }
-
-.zeasys-home.zeasys-home--light .zeasys-hero-auth-back .zeasys-login-form input:focus {
-  border-color: var(--zs-lime-300) !important;
-}
+.zeasys-home .zea-intro-art .zeasys-login-card input::placeholder { color:var(--auth-muted) !important; }
+.zeasys-home .zea-intro-art .zeasys-login-card :is(.zeasys-submit-btn,.zeasys-auth-close) { color:var(--zs-action-text); background:var(--zea-petrol); }
+.zeasys-home .zea-intro-art .zeasys-login-card :is(.zeasys-register-prompt button,.zeasys-login-options a,.auth-privacy a) { color:var(--auth-ink); text-decoration:underline; text-underline-offset:3px; }
+.zeasys-home .zea-intro-art .zeasys-login-card .zeasys-register-prompt button { min-height:44px; }
 
 /* --------------------------------------------------------------------------
    2. Accessibility and global landing structure
@@ -460,7 +446,7 @@
   position: relative;
   inset: auto;
   transform-origin: center center;
-  transition-duration: .82s !important;
+  transition-duration: var(--zea-turn, 560ms) !important;
 }
 
 .zeasys-home .zeasys-hero-flip-front {
@@ -1040,7 +1026,7 @@
 
   /* Keep the state change legible while using a shorter, gentler turn. */
   .zeasys-home .zeasys-capability-flip-inner {
-    transition-duration: 320ms !important;
+    transition-duration: 0ms !important;
     transition-timing-function: ease-in-out;
   }
 }
@@ -1243,3 +1229,111 @@ html.landing-snap { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
 .zeasys-home .auth-password-control button:is(:hover, [aria-pressed="true"]) { color: var(--auth-accent); }
 .zeasys-home .auth-password-control button:focus-visible { outline: 2px solid var(--auth-accent); outline-offset: -3px; }
 .zeasys-home .auth-password-hint { margin: 0; font-size: .82rem; line-height: 1.45; text-align: start; color: var(--auth-muted); }
+
+/* Portada editorial: la fotografía y el formulario son las dos caras del mismo control. */
+.zeasys-home {
+  --zea-paper: #252d29;
+  --zea-ground: #181c1a;
+  --zea-ink: #f3f1eb;
+  --zea-sage: #88a092;
+  --zea-petrol: #4d766a;
+  --zea-corn: #e9b949;
+}
+.zeasys-home--light {
+  --zea-paper: #faf9f8;
+  --zea-ground: #e7e6e1;
+  --zea-ink: #222523;
+  --zea-sage: #7c9084;
+  --zea-petrol: #345c50;
+}
+.zeasys-home:is(.zeasys-home--light,.zeasys-home--dark) {
+  --zs-page-bg: var(--zea-ground);
+  --zs-section-bg: var(--zea-paper);
+  --zs-nav-surface: color-mix(in srgb, var(--zea-paper) 82%, transparent);
+  --zs-text: var(--zea-ink);
+  --zs-text-muted: color-mix(in srgb, var(--zea-ink) 78%, var(--zea-paper));
+  --zs-action: var(--zea-petrol);
+  --zs-action-text: #faf9f8;
+  --zs-action-hover: color-mix(in srgb,var(--zea-petrol) 88%,black);
+  --zs-maize-400: var(--zea-corn);
+  --zs-focus: var(--zea-sage);
+}
+.zea-intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0,.93fr) minmax(0,1.07fr);
+  align-items: center;
+  gap: clamp(18px,3vw,48px);
+  padding: calc(var(--home-nav-height) + clamp(26px,5vh,72px)) max(24px,calc((100% - 1280px)/2)) clamp(24px,4vh,56px);
+  background: var(--zea-paper);
+  color: var(--zea-ink);
+}
+.zea-intro::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 30% 20% 0 0;
+  background: repeating-radial-gradient(ellipse at 22% 185%,transparent 0 44px,color-mix(in srgb,var(--zea-sage) 21%,transparent) 46px 56px,transparent 58px 76px);
+  mask-image: linear-gradient(to bottom,transparent 55%,black);
+}
+.zea-intro-copy { min-width: 0; padding-block: 20px; }
+.zea-intro-copy::before { content:''; display:block; width:52px; height:5px; margin-bottom:clamp(20px,2vw,32px); border-radius:5px; background:var(--zea-corn); }
+.zea-intro .zea-intro-copy h1 { margin:0; max-width:17ch; color:var(--zea-ink); font-size:clamp(3.1rem,4.55vw,4.8rem); line-height:.99; letter-spacing:-.054em; font-weight:730; text-wrap:balance; }
+.zea-intro .zea-intro-copy p { color:var(--zs-text-muted); font-size:clamp(1.05rem,1.55vw,1.38rem); line-height:1.5; margin:1.3rem 0 1.8rem; max-width:35ch; }
+.zea-intro-actions { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; }
+.zea-intro-actions :is(a,button) { min-height:46px; display:inline-flex; align-items:center; justify-content:center; gap:12px; padding:.7rem 1.1rem; font:inherit; font-weight:650; border-radius:10px; cursor:pointer; }
+.zea-intro .zea-intro-actions a { text-decoration:none; color:var(--zs-action-text); background:var(--zea-petrol); }
+.zea-intro .zea-intro-actions button { background:transparent; color:var(--zea-ink); border:1px solid color-mix(in srgb,var(--zea-ink) 28%,transparent); }
+.zea-intro-actions a:hover { background:var(--zs-action-hover); }
+.zea-intro-actions button:hover { background:var(--zea-ground); }
+.zea-art-mask { position:absolute; pointer-events:none; }
+.zea-intro-art { min-width:0; }
+.zea-field-face { position:relative; height:clamp(320px,36vw,530px); overflow:hidden; backface-visibility:hidden; transform:rotateY(0) translateZ(1px); clip-path:url(#zea-field-curve); }
+.zea-field-face img { display:block; width:100%; height:100%; object-fit:cover; object-position:82% center; }
+.zeasys-hero-flip.is-open .zea-field-face { position:absolute; inset:0; pointer-events:none; }
+.zea-intro-art .zeasys-login-card { scroll-margin-top:calc(var(--home-nav-height) + 12px); }
+.zea-intro-art .zeasys-auth-mode-card.is-switching { animation-duration:460ms; }
+.zea-intro-tools { list-style:none; display:grid; grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:0; margin:0; }
+.zea-intro-tools li { min-width:0; display:flex; align-items:flex-start; gap:15px; padding:clamp(16px,2vw,26px); border:1px solid color-mix(in srgb,var(--zea-ink) 13%,transparent); border-radius:14px; background:var(--zea-paper); box-shadow:0 5px 16px color-mix(in srgb,var(--zea-ink) 6%,transparent); }
+.zea-intro-tools svg { flex:none; color:var(--zea-petrol); }
+.zeasys-home--dark .zea-intro-tools svg { color:var(--zea-sage); }
+.zea-intro-tools strong,.zea-intro-tools span { display:block; }
+.zea-intro-tools strong { color:var(--zea-ink); font-size:1.06rem; }
+.zea-intro-tools span { color:var(--zs-text-muted); margin-top:5px; font-size:.9rem; line-height:1.45; }
+@media(max-width:900px) {
+  .zea-intro { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zea-intro-copy h1 { overflow-wrap:break-word; }
+  .zea-intro-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:680px) {
+  .zea-intro { grid-template-columns:minmax(0,1fr); gap:16px; padding:calc(var(--home-nav-height) + 16px) 16px 24px; }
+  .zea-intro-copy { padding:8px 4px 0; }
+  .zea-intro .zea-intro-copy h1 { font-size:clamp(2.55rem,10vw,3.7rem); max-width:17ch; }
+  .zea-intro-copy::before { height:4px; width:38px; margin-bottom:16px; }
+  .zea-intro .zea-intro-copy p { margin:.85rem 0 1.1rem; }
+  .zea-field-face { height:clamp(192px,48vw,285px); }
+  .zea-intro-tools { gap:8px; }
+  .zea-intro-tools li { flex-direction:column; gap:8px; padding:14px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .zea-intro { --zea-turn:0ms; }
+  .zea-intro-art .zeasys-auth-mode-card.is-switching { animation:none; }
+}
+
+.zea-intro-copy::after {
+  content:''; position:absolute; pointer-events:none; z-index:-1;
+  inset:12% 46% auto auto; width:clamp(96px,12vw,186px); aspect-ratio:1;
+  background:var(--zea-sage); opacity:.13;
+  mask:url('./zeasys-mark.svg') center/contain no-repeat;
+}
+@media(max-width:680px) { .zea-intro-copy::after { inset:88px 6% auto auto; width:76px; } }
+
+.zea-intro-art .zeasys-login-form label > span { font-size:.9rem; line-height:1.4; }
+.zea-intro-art .zeasys-login-form input:not([type="checkbox"]) { font-size:1rem; }
+.zea-intro-art .zeasys-login-form .zeasys-login-options { display:flex; flex-flow:row wrap; align-items:center; justify-content:space-between; gap:0 12px; }
+.zea-intro-art :is(.zeasys-login-options a,.zeasys-check-label,.zeasys-register-prompt,.zeasys-register-prompt button,.zeasys-google-status) { font-size:.875rem; }
+.zea-intro-art .zeasys-submit-btn { font-size:1rem; }
+.zea-intro-art .zeasys-submit-btn:hover { transform:none; }
+.zea-field-face::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(24,28,26,.12),transparent 55%); pointer-events:none; }

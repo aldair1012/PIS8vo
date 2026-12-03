@@ -52,7 +52,7 @@ final class ServicioExplicabilidad
             'que_significa' => $secciones[0]['contenido'] ?? '',
             'por_que_pudo_pasar' => $secciones[1]['contenido'] ?? '',
             'como_mejorarlo' => $secciones[2]['contenido'] ?? ($secciones[count($secciones)-1]['contenido'] ?? ''),
-            'alerta_clave' => $sinDatos ? 'Dato no disponible.' : ($data['alerta_clave'] ?? $data['alerta'] ?? 'Revisar la fuente y el alcance del indicador.'),
+            'alerta_clave' => $sinDatos ? 'Dato no disponible.' : ($data['alerta_clave'] ?? $data['alerta'] ?? 'Revisar el período y el alcance del indicador.'),
             'source' => 'Intérprete Agrícola ZeaSys',
             'offline' => true
         ];

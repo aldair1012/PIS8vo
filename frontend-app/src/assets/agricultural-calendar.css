@@ -63,3 +63,34 @@
 .ag-calendar .ag-forecast-strip .has-rain { border-top:4px solid var(--zs-info); }
 .ag-calendar .ag-forecast-strip .dry-day { border-top:4px solid var(--zs-warning); }
 .ag-calendar .ag-forecast-strip [aria-pressed=true] { outline:2px solid currentColor; outline-offset:1px; }
+
+.ag-calendar-inteligent-summary {
+  background: var(--ag-reference);
+  border: 1px solid var(--zs-accent);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.ag-calendar-inteligent-summary h3 {
+  color: var(--zs-accent);
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+}
+
+.ag-calendar-inteligent-summary p {
+  font-size: .875rem;
+  color: var(--zs-text);
+  margin: 0 0 8px 0;
+}
+
+.ag-calendar-inteligent-summary .ag-calendar-small {
+  font-size: .75rem;
+  color: var(--zs-muted);
+  margin-top: 4px;
+}
+
+.ag-cycle-facts { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap:1rem; margin:0; }
+.ag-cycle-facts dt { color:var(--zs-muted); }
+.ag-cycle-facts dd { margin:.25rem 0 0; font-weight:650; }
+.zeasys-workspace .ag-calendar-inteligent-summary h3 { color:var(--zs-text); }

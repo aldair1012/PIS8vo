@@ -1,0 +1,217 @@
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 191 tests using 4 workers
+
+[1/191] tests\e2e\agricultural-calendar.spec.js:37:1 ÔÇ║ la gu├¡a sigue siendo ├║til cuando el servicio del terreno est├í ca├¡do
+[2/191] tests\e2e\agricultural-calendar.spec.js:41:1 ÔÇ║ una respuesta tard├¡a del terreno no bloquea la selecci├│n mensual
+[3/191] tests\e2e\agricultural-calendar.spec.js:28:1 ÔÇ║ gu├¡a conectada: meses, suelo y antecedentes conservan su fuente y no modifican el plan
+[4/191] tests\e2e\agricultural-calendar.spec.js:45:1 ÔÇ║ sin cobertura no se pintan meses favorables ni enfermedades de otra provincia
+[5/191] tests\e2e\agricultural-calendar.spec.js:49:1 ÔÇ║ ma├¡z de altura conserva meses parciales y no extiende el riego al grano seco
+[6/191] tests\e2e\agricultural-calendar.spec.js:53:71 ÔÇ║ calendario y selector con 25 parcelas: 375px light
+[7/191] tests\e2e\agricultural-calendar.spec.js:53:71 ÔÇ║ calendario y selector con 25 parcelas: 375px dark
+[8/191] tests\e2e\agricultural-calendar.spec.js:53:71 ÔÇ║ calendario y selector con 25 parcelas: 768px light
+[9/191] tests\e2e\agricultural-calendar.spec.js:53:71 ÔÇ║ calendario y selector con 25 parcelas: 768px dark
+[10/191] tests\e2e\agricultural-calendar.spec.js:53:71 ÔÇ║ calendario y selector con 25 parcelas: 1440px light
+[11/191] tests\e2e\agricultural-calendar.spec.js:53:71 ÔÇ║ calendario y selector con 25 parcelas: 1440px dark
+[12/191] tests\e2e\agricultural-calendar.spec.js:64:1 ÔÇ║ el selector conserva filas y acciones con texto al doble en horizontal
+[13/191] tests\e2e\agricultural-calendar.spec.js:68:37 ÔÇ║ accesibilidad del calendario y selector: light
+[14/191] tests\e2e\agricultural-calendar.spec.js:68:37 ÔÇ║ accesibilidad del calendario y selector: dark
+[15/191] tests\e2e\annual-rain.spec.js:19:1 ÔÇ║ la comparaci├│n publica la referencia anual sin modificar las entradas de la ejecuci├│n
+[16/191] tests\e2e\annual-rain.spec.js:29:1 ÔÇ║ el formulario precarga la referencia anual y mantiene independiente la lluvia del ciclo
+[17/191] tests\e2e\annual-rain.spec.js:36:71 ÔÇ║ Siembra sin desbordamiento y con jerarqu├¡a visible a 390px light
+[18/191] tests\e2e\annual-rain.spec.js:36:71 ÔÇ║ Siembra sin desbordamiento y con jerarqu├¡a visible a 390px dark
+[19/191] tests\e2e\annual-rain.spec.js:36:71 ÔÇ║ Siembra sin desbordamiento y con jerarqu├¡a visible a 944px light
+[20/191] tests\e2e\annual-rain.spec.js:36:71 ÔÇ║ Siembra sin desbordamiento y con jerarqu├¡a visible a 944px dark
+[21/191] tests\e2e\annual-rain.spec.js:36:71 ÔÇ║ Siembra sin desbordamiento y con jerarqu├¡a visible a 1440px light
+[22/191] tests\e2e\annual-rain.spec.js:36:71 ÔÇ║ Siembra sin desbordamiento y con jerarqu├¡a visible a 1440px dark
+[23/191] tests\e2e\chatbot-ux.spec.js:18:71 ÔÇ║ lectura y fuentes del chat: 375px light
+[24/191] tests\e2e\chatbot-ux.spec.js:18:71 ÔÇ║ lectura y fuentes del chat: 375px dark
+[25/191] tests\e2e\chatbot-ux.spec.js:18:71 ÔÇ║ lectura y fuentes del chat: 768px light
+[26/191] tests\e2e\chatbot-ux.spec.js:18:71 ÔÇ║ lectura y fuentes del chat: 768px dark
+[27/191] tests\e2e\chatbot-ux.spec.js:18:71 ÔÇ║ lectura y fuentes del chat: 1440px light
+[28/191] tests\e2e\chatbot-ux.spec.js:18:71 ÔÇ║ lectura y fuentes del chat: 1440px dark
+[29/191] tests\e2e\chatbot-ux.spec.js:25:1 ÔÇ║ explica sin documentos ni b├║squeda disponible y no atribuye una consulta que no ocurri├│
+[30/191] tests\e2e\chatbot-ux.spec.js:28:1 ÔÇ║ una respuesta vac├¡a se puede reintentar sin duplicar la pregunta
+[31/191] tests\e2e\chatbot-ux.spec.js:32:1 ÔÇ║ el chat cerrado no roba el foco y abierto contiene el recorrido de teclado
+[32/191] tests\e2e\chatbot-ux.spec.js:36:1 ÔÇ║ texto al doble y pantalla horizontal conservan conversaci├│n y entrada
+[33/191] tests\e2e\chatbot-ux.spec.js:39:1 ÔÇ║ el HTML de sugerencias no ejecuta scripts en la aplicaci├│n
+[34/191] tests\e2e\chatbot-ux.spec.js:42:1 ÔÇ║ la marca ├║til se conserva al recargar la conversaci├│n y se elimina al limpiarla
+[35/191] tests\e2e\chatbot-ux.spec.js:49:37 ÔÇ║ accesibilidad del panel y respuesta light
+[36/191] tests\e2e\chatbot-ux.spec.js:49:37 ÔÇ║ accesibilidad del panel y respuesta dark
+[37/191] tests\e2e\chatbot.spec.js:4:1 ÔÇ║ autoriza la IA, recibe SSE y ofrece acciones para la parcela
+[38/191] tests\e2e\chatbot.spec.js:35:1 ÔÇ║ los documentos consultados conservan la p├ígina PDF y descartan referencias desconocidas
+[39/191] tests\e2e\chatbot.spec.js:49:1 ÔÇ║ limpiar una conversaci├│n descarta la respuesta que segu├¡a en curso
+[40/191] tests\e2e\chatbot.spec.js:74:1 ÔÇ║ el asistente ofrece follow-ups contextuales y permite marcar la respuesta como ├║til
+[41/191] tests\e2e\chatbot.spec.js:94:1 ÔÇ║ reintenta la pregunta cuando el flujo falla y conserva la conversaci├│n
+[42/191] tests\e2e\chatbot.spec.js:115:1 ÔÇ║ al cerrar el asistente el foco vuelve al bot├│n de apertura
+[43/191] tests\e2e\climate-ux.spec.js:23:78 ÔÇ║ Clima claro y sin desbordamiento 375px light
+[44/191] tests\e2e\climate-ux.spec.js:23:78 ÔÇ║ Clima claro y sin desbordamiento 375px dark
+[45/191] tests\e2e\climate-ux.spec.js:23:78 ÔÇ║ Clima claro y sin desbordamiento 768px light
+[46/191] tests\e2e\climate-ux.spec.js:23:78 ÔÇ║ Clima claro y sin desbordamiento 768px dark
+[47/191] tests\e2e\climate-ux.spec.js:23:78 ÔÇ║ Clima claro y sin desbordamiento 1440px light
+[48/191] tests\e2e\climate-ux.spec.js:23:78 ÔÇ║ Clima claro y sin desbordamiento 1440px dark
+[49/191] tests\e2e\climate-ux.spec.js:42:1 ÔÇ║ un d├¡a sin dato no se convierte en lluvia cero y los gr├íficos muestran tabla y per├¡odos
+[50/191] tests\e2e\climate-ux.spec.js:51:1 ÔÇ║ tocar un d├¡a abre Gemini con esa fecha y la parcela actual, sin bot├│n Explicar gr├ífico
+[51/191] tests\e2e\climate-ux.spec.js:60:1 ÔÇ║ si falla una actualizaci├│n conserva los datos y fechas anteriores
+[52/191] tests\e2e\climate-ux.spec.js:65:1 ÔÇ║ el tiempo actual no se sustituye por un promedio y el registro de campo est├í conectado
+[53/191] tests\e2e\climate-ux.spec.js:71:1 ÔÇ║ la respuesta de otra parcela no se presenta como clima propio
+[54/191] tests\e2e\climate-ux.spec.js:78:40 ÔÇ║ accesibilidad del clima light
+[55/191] tests\e2e\climate-ux.spec.js:78:40 ÔÇ║ accesibilidad del clima dark
+[56/191] tests\e2e\connection-errors.spec.js:4:1 ÔÇ║ permite recuperar la conexi├│n al validar la sesi├│n
+[57/191] tests\e2e\connection-errors.spec.js:19:1 ÔÇ║ permite reintentar la carga de parcelas sin mostrar un estado vac├¡o falso
+[58/191] tests\e2e\connection-errors.spec.js:36:1 ÔÇ║ muestra carga mientras se consultan las parcelas
+[59/191] tests\e2e\connection-errors.spec.js:51:1 ÔÇ║ ignora un fallo atrasado tras seleccionar otra parcela
+[60/191] tests\e2e\connection-errors.spec.js:77:1 ÔÇ║ el historial distingue un fallo de conexi├│n de una lista vac├¡a
+[61/191] tests\e2e\connection-errors.spec.js:101:1 ÔÇ║ el historial distingue mediciones ausentes de cero
+[62/191] tests\e2e\explanations.spec.js:26:1 ÔÇ║ el gr├ífico y la superficie abren una explicaci├│n clara sin botones extra
+[63/191] tests\e2e\explanations.spec.js:56:1 ÔÇ║ la tarjeta completa funciona con clic y teclado y conserva el valor cero
+[64/191] tests\e2e\explanations.spec.js:70:1 ÔÇ║ la gu├¡a aparece de inmediato y sigue disponible si falla el detalle del servidor
+[65/191] tests\e2e\explanations.spec.js:83:1 ÔÇ║ las unidades, filtros y selecci├│n de ejecuciones no abren explicaciones accidentalmente
+[66/191] tests\e2e\explanations.spec.js:100:1 ÔÇ║ una ├║nica simulaci├│n no se explica como una distribuci├│n de probabilidades
+[67/191] tests\e2e\explanations.spec.js:106:1 ÔÇ║ una explicaci├│n se cierra al cambiar la ejecuci├│n y no conserva el resultado anterior
+[68/191] tests\e2e\explanations.spec.js:119:1 ÔÇ║ dos pulsaciones mientras carga comparten una consulta y el foco vuelve a la ├║ltima tarjeta
+[69/191] tests\e2e\explanations.spec.js:135:1 ÔÇ║ los percentiles ausentes se explican como ausencia, sin inventar ceros
+[70/191] tests\e2e\explanations.spec.js:143:1 ÔÇ║ las tarjetas financieras conservan la explicaci├│n directa sin un bot├│n adicional
+[71/191] tests\e2e\explanations.spec.js:161:1 ÔÇ║ Finanzas distingue el costo del plan, una correcci├│n a cero y una campa├▒a sin datos
+[72/191] tests\e2e\keyboard.spec.js:10:1 ÔÇ║ men├║ m├│vil mantiene el foco y vuelve al bot├│n al pulsar Escape
+[73/191] tests\e2e\keyboard.spec.js:24:1 ÔÇ║ selector de parcelas devuelve el foco y permite saltar al contenido
+[74/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 320├ù568
+[75/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 390├ù844
+[76/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 768├ù1024
+[77/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 944├ù994
+[78/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 1024├ù768
+[79/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 1366├ù768
+[80/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 1920├ù1080
+[81/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 844├ù390
+[82/191] tests\e2e\landing-responsive.spec.js:37:3 ÔÇ║ portada, acceso y registro sin recortes a 1280├ù720
+[83/191] tests\e2e\landing-responsive.spec.js:66:1 ÔÇ║ la rueda permite leer el final de secciones largas sin saltos autom├íticos
+[84/191] tests\e2e\landing.spec.js:37:3 ÔÇ║ cambiar tema conserva medidas en portada, acceso y registro a 390px
+[85/191] tests\e2e\landing.spec.js:37:3 ÔÇ║ cambiar tema conserva medidas en portada, acceso y registro a 768px
+[86/191] tests\e2e\landing.spec.js:37:3 ÔÇ║ cambiar tema conserva medidas en portada, acceso y registro a 1440px
+[87/191] tests\e2e\landing.spec.js:37:3 ÔÇ║ cambiar tema conserva medidas en portada, acceso y registro a 1920px
+[88/191] tests\e2e\landing.spec.js:84:3 ÔÇ║ portada conserva navegaci├│n y tema a 390px
+[89/191] tests\e2e\landing.spec.js:84:3 ÔÇ║ portada conserva navegaci├│n y tema a 768px
+[90/191] tests\e2e\landing.spec.js:84:3 ÔÇ║ portada conserva navegaci├│n y tema a 1440px
+[91/191] tests\e2e\landing.spec.js:108:3 ÔÇ║ la portada usa la foto est├ítica con ancho 390 y ahorro de datos false
+[92/191] tests\e2e\landing.spec.js:108:3 ÔÇ║ la portada usa la foto est├ítica con ancho 1440 y ahorro de datos true
+[93/191] tests\e2e\landing.spec.js:124:1 ÔÇ║ acceso con almacenamiento restringido y control de contrase├▒a por teclado
+[94/191] tests\e2e\parcelas-responsive.spec.js:4:35 ÔÇ║ formulario de parcela legible y alcanzable a 390px
+[95/191] tests\e2e\parcelas-responsive.spec.js:4:35 ÔÇ║ formulario de parcela legible y alcanzable a 820px
+[96/191] tests\e2e\parcelas-responsive.spec.js:4:35 ÔÇ║ formulario de parcela legible y alcanzable a 1440px
+[97/191] tests\e2e\rendimiento.spec.js:27:1 ÔÇ║ Rendimiento permite recuperar un fallo de conexi├│n sin salir de la pesta├▒a
+[98/191] tests\e2e\rendimiento.spec.js:38:1 ÔÇ║ memoria de campa├▒as env├¡a el pesaje y muestra el tama├▒o de la muestra
+[99/191] tests\e2e\rendimiento.spec.js:61:1 ÔÇ║ panel t├®cnico abre en Mis parcelas y permite conceder y revocar lectura
+[100/191] tests\e2e\rendimiento.spec.js:84:1 ÔÇ║ Ver todos los factores conserva espacio para cada barra SHAP
+[101/191] tests\e2e\rendimiento.spec.js:94:1 ÔÇ║ guardar una medici├│n actualiza el resumen de Rendimiento al cerrar el registro
+[102/191] tests\e2e\rendimiento.spec.js:105:1 ÔÇ║ seleccionar una ejecuci├│n cambia indicadores, comparaci├│n y el contexto enviado al chat
+[103/191] tests\e2e\rendimiento.spec.js:117:1 ÔÇ║ un fallo tard├¡o de otra parcela no reemplaza la selecci├│n actual
+[104/191] tests\e2e\rendimiento.spec.js:128:1 ÔÇ║ un resultado de cero se conserva y la falta de ejecuciones se muestra sin inventar m├®tricas
+[105/191] tests\e2e\rendimiento.spec.js:135:3 ÔÇ║ una respuesta nula se trata como fallo recuperable, sin romper la aplicaci├│n
+[106/191] tests\e2e\rendimiento.spec.js:135:3 ÔÇ║ una historial malformado se trata como fallo recuperable, sin romper la aplicaci├│n
+[107/191] tests\e2e\rendimiento.spec.js:135:3 ÔÇ║ una parcela incorrecta se trata como fallo recuperable, sin romper la aplicaci├│n
+[108/191] tests\e2e\rendimiento.spec.js:142:1 ÔÇ║ el comparador permite intercambiar ejecuciones y conserva entradas presentes solo en una de ellas
+[109/191] tests\e2e\rendimiento.spec.js:150:1 ÔÇ║ comparar una ejecuci├│n antigua sin entradas registradas muestra ausencias sin bloquear la pantalla
+[110/191] tests\e2e\rendimiento.spec.js:158:1 ÔÇ║ el a├▒o de referencia cambia SIPA y el contexto del chat, conservando los indicadores de la ejecuci├│n
+[111/191] tests\e2e\rendimiento.spec.js:166:1 ÔÇ║ una cosecha descargada sin se├▒al se revisa antes de guardarla
+[112/191] tests\e2e\siembra.spec.js:22:1 ÔÇ║ cambiar el a├▒o consulta Siembra sin excepciones y actualiza los indicadores
+[113/191] tests\e2e\siembra.spec.js:30:1 ÔÇ║ un fallo de conexi├│n puede reintentarse desde Siembra
+[114/191] tests\e2e\siembra.spec.js:37:3 ÔÇ║ respuesta nula se informa como error recuperable
+[115/191] tests\e2e\siembra.spec.js:37:3 ÔÇ║ respuesta parcela equivocada se informa como error recuperable
+[116/191] tests\e2e\siembra.spec.js:37:3 ÔÇ║ respuesta resumen incompleto se informa como error recuperable
+[117/191] tests\e2e\siembra.spec.js:43:1 ÔÇ║ las tarjetas y el resultado guardado se pueden consultar con teclado
+[118/191] tests\e2e\siembra.spec.js:51:1 ÔÇ║ un calendario de cat├ílogo no se presenta como evaluaci├│n favorable ni riesgo calculado
+[119/191] tests\e2e\siembra.spec.js:56:1 ÔÇ║ un resultado cero conserva sus indicadores y datos de comparaci├│n
+[120/191] tests\e2e\siembra.spec.js:67:1 ÔÇ║ la selecci├│n mensual se puede consultar con teclado sin cambiar el plan
+[121/191] tests\e2e\siembra.spec.js:71:1 ÔÇ║ un a├▒o sin simulaciones mantiene referencias y no inventa indicadores
+[122/191] tests\e2e\siembra.spec.js:78:1 ÔÇ║ una respuesta tard├¡a de otra parcela no sustituye la selecci├│n actual
+[123/191] tests\e2e\siembra.spec.js:84:1 ÔÇ║ cambiar de a├▒o cierra una explicaci├│n pendiente del periodo anterior
+[124/191] tests\e2e\siembra.spec.js:90:1 ÔÇ║ el chat recibe el resumen visible y todos los meses de referencia
+[125/191] tests\e2e\siembra.spec.js:97:1 ÔÇ║ el selector incluye a├▒os guardados aunque no coincidan con la fecha de siembra del lote
+[126/191] tests\e2e\siembra.spec.js:104:1 ÔÇ║ las fuentes de la gu├¡a se pueden consultar sin fabricar una cosecha regional
+[127/191] tests\e2e\siembra.spec.js:110:1 ÔÇ║ sin cat├ílogo se utiliza la fecha registrada de la parcela y se explica que falta un fin de ciclo
+[128/191] tests\e2e\siembra.spec.js:117:1 ÔÇ║ la comparaci├│n no crea cruces vac├¡os de variedades y una sola ejecuci├│n tiene una lectura propia
+[129/191] tests\e2e\siembra.spec.js:123:1 ÔÇ║ un a├▒o sin resultados ofrece abrir el ├║ltimo a├▒o que tiene ejecuciones de la parcela
+[130/191] tests\e2e\siembra.spec.js:128:1 ÔÇ║ una parcela sin fechas puede completarse desde el calendario y recarga sus eventos
+[131/191] tests\e2e\siembra.spec.js:135:1 ÔÇ║ Siembra utiliza la cabecera, las tarjetas y los paneles comunes de Rendimiento
+[132/191] tests\e2e\siembra.spec.js:142:1 ÔÇ║ el gr├ífico de percentiles actualiza sus colores al cambiar de tema
+[133/191] tests\e2e\siembra.spec.js:151:1 ÔÇ║ la comparaci├│n m├│vil mantiene el rendimiento visible junto a la ejecuci├│n
+[134/191] tests\e2e\siembra.spec.js:158:1 ÔÇ║ compara el calendario de dos siembras sin modificar el plan
+[135/191] tests\e2e\simulacion.spec.js:9:1 ÔÇ║ el plan de urea convierte kg de producto a nitr├│geno y limpia un producto retirado
+[136/191] tests\e2e\simulacion.spec.js:36:1 ÔÇ║ planificaci├│n por grano muestra el contraste entre ediciones antes de simular
+[137/191] tests\e2e\simulacion.spec.js:46:3 ÔÇ║ preparaci├│n, edici├│n y resultado en light a 390px
+[138/191] tests\e2e\simulacion.spec.js:46:3 ÔÇ║ preparaci├│n, edici├│n y resultado en light a 820px
+[139/191] tests\e2e\simulacion.spec.js:46:3 ÔÇ║ preparaci├│n, edici├│n y resultado en light a 1440px
+[140/191] tests\e2e\simulacion.spec.js:46:3 ÔÇ║ preparaci├│n, edici├│n y resultado en dark a 390px
+[141/191] tests\e2e\simulacion.spec.js:46:3 ÔÇ║ preparaci├│n, edici├│n y resultado en dark a 820px
+[142/191] tests\e2e\simulacion.spec.js:46:3 ÔÇ║ preparaci├│n, edici├│n y resultado en dark a 1440px
+[143/191] tests\e2e\simulacion.spec.js:87:1 ÔÇ║ respuesta tard├¡a no reemplaza datos ya corregidos por el usuario
+[144/191] tests\e2e\simulacion.spec.js:97:1 ÔÇ║ no interpreta una coma ambigua de miles como 3.5 mm
+[145/191] tests\e2e\simulacion.spec.js:116:1 ÔÇ║ el borrador usa la parcela activa y separa los per├¡odos y el manejo de dos parcelas
+[146/191] tests\e2e\sowing-plan.spec.js:27:1 ÔÇ║ Mi cultivo es la vista inicial y el resumen separa campa├▒a y a├▒o de c├ílculo
+[147/191] tests\e2e\sowing-plan.spec.js:35:1 ÔÇ║ se puede editar y guardar una planificaci├│n existente con su clasificaci├│n
+[148/191] tests\e2e\sowing-plan.spec.js:49:1 ÔÇ║ la tabla unificada ordena fechas y rendimientos sin perder ceros
+[149/191] tests\e2e\sowing-plan.spec.js:56:1 ÔÇ║ sin fechas se puede planificar, sin inferir que la siembra ocurri├│
+[150/191] tests\e2e\sowing-plan.spec.js:61:35 ÔÇ║ la planificaci├│n y el an├ílisis avanzado se adaptan a 390px
+[151/191] tests\e2e\sowing-plan.spec.js:61:35 ÔÇ║ la planificaci├│n y el an├ílisis avanzado se adaptan a 944px
+[152/191] tests\e2e\sowing-plan.spec.js:61:35 ÔÇ║ la planificaci├│n y el an├ílisis avanzado se adaptan a 1440px
+[153/191] tests\e2e\sowing-plan.spec.js:71:1 ÔÇ║ las fechas completan la duraci├│n, se corrigen y se conservan al reabrir el plan
+[154/191] tests\e2e\sowing-ux.spec.js:35:1 ÔÇ║ la primera lectura muestra s├│lo el plan, con palabras claras y una acci├│n principal
+[155/191] tests\e2e\sowing-ux.spec.js:43:1 ÔÇ║ valida junto al campo, guarda una vez y devuelve el foco sin vaciar la p├ígina
+[156/191] tests\e2e\sowing-ux.spec.js:51:1 ÔÇ║ si falla el guardado conserva los datos y explica c├│mo volver a intentarlo
+[157/191] tests\e2e\sowing-ux.spec.js:55:1 ÔÇ║ las referencias no cambian el plan y las simulaciones mantienen sus ceros y fechas
+[158/191] tests\e2e\sowing-ux.spec.js:61:1 ÔÇ║ una fecha sin clasificar se pide confirmar y una fecha simulada no se guarda sola
+[159/191] tests\e2e\sowing-ux.spec.js:64:1 ÔÇ║ se pueden revisar y copiar expl├¡citamente los datos de una simulaci├│n
+[160/191] tests\e2e\sowing-ux.spec.js:68:71 ÔÇ║ lectura y controles a 375px light
+[161/191] tests\e2e\sowing-ux.spec.js:68:71 ÔÇ║ lectura y controles a 375px dark
+[162/191] tests\e2e\sowing-ux.spec.js:68:71 ÔÇ║ lectura y controles a 768px light
+[163/191] tests\e2e\sowing-ux.spec.js:68:71 ÔÇ║ lectura y controles a 768px dark
+[164/191] tests\e2e\sowing-ux.spec.js:68:71 ÔÇ║ lectura y controles a 1440px light
+[165/191] tests\e2e\sowing-ux.spec.js:68:71 ÔÇ║ lectura y controles a 1440px dark
+[166/191] tests\e2e\sowing-ux.spec.js:75:1 ÔÇ║ en horizontal y con texto al doble todos los datos y acciones siguen disponibles
+[167/191] tests\e2e\sowing-ux.spec.js:78:37 ÔÇ║ auditor├¡a de accesibilidad del plan, formulario y contenido opcional: light
+[168/191] tests\e2e\sowing-ux.spec.js:78:37 ÔÇ║ auditor├¡a de accesibilidad del plan, formulario y contenido opcional: dark
+[169/191] tests\e2e\sowing-ux.spec.js:85:1 ÔÇ║ un fallo al actualizar despu├®s de guardar no oculta el plan confirmado
+[170/191] tests\e2e\sowing-ux.spec.js:89:1 ÔÇ║ al cambiar de tema la ubicaci├│n y tama├▒o de los elementos permanecen estables
+[171/191] tests\e2e\sowing-ux.spec.js:98:37 ÔÇ║ el calendario y sus detalles usan el tema y mantienen controles accesibles: light
+[172/191] tests\e2e\sowing-ux.spec.js:98:37 ÔÇ║ el calendario y sus detalles usan el tema y mantienen controles accesibles: dark
+tests\e2e\sowing-ux.spec.js:89:1 ÔÇ║ al cambiar de tema la ubicaci├│n y tama├▒o de los elementos permanecen estables
+MEASURE: .sowing-page-header BEFORE: {"x":274.796875,"y":104.796875,"width":1083.203125,"height":142.703125} AFTER: {"x":274.796875,"y":104.796875,"width":1083.203125,"height":142.703125}
+
+MEASURE: #sowing-main-plan BEFORE: {"x":274.796875,"y":271.5,"width":1083.203125,"height":596.171875} AFTER: {"x":274.796875,"y":271.5,"width":1083.203125,"height":596.171875}
+
+MEASURE: .sowing-dates BEFORE: {"x":299.796875,"y":440.5,"width":1033.203125,"height":150.28125} AFTER: {"x":299.796875,"y":440.5,"width":1033.203125,"height":150.28125}
+
+[173/191] tests\e2e\sowing-ux.spec.js:105:1 ÔÇ║ el calendario agr├¡cola separa las fechas propias de las referencias mensuales
+MEASURE: .sowing-campaign-summary BEFORE: {"x":299.796875,"y":614.78125,"width":1033.203125,"height":78.890625} AFTER: {"x":299.796875,"y":614.78125,"width":1033.203125,"height":78.890625}
+
+[174/191] tests\e2e\variedades.spec.js:21:5 ÔÇ║ fichas y cambio de uso en light, 390px
+tests\e2e\sowing-ux.spec.js:98:37 ÔÇ║ el calendario y sus detalles usan el tema y mantienen controles accesibles: light
+THEME: light BG COLOR: rgb(250, 249, 248) COMPUTED BG: rgb(250, 249, 248) none repeat scroll 0% 0% / auto padding-box border-box
+
+tests\e2e\sowing-ux.spec.js:98:37 ÔÇ║ el calendario y sus detalles usan el tema y mantienen controles accesibles: dark
+THEME: dark BG COLOR: rgb(37, 45, 41) COMPUTED BG: rgb(37, 45, 41) none repeat scroll 0% 0% / auto padding-box border-box
+
+[175/191] tests\e2e\variedades.spec.js:21:5 ÔÇ║ fichas y cambio de uso en light, 820px
+[176/191] tests\e2e\variedades.spec.js:21:5 ÔÇ║ fichas y cambio de uso en light, 1440px
+[177/191] tests\e2e\variedades.spec.js:21:5 ÔÇ║ fichas y cambio de uso en dark, 390px
+[178/191] tests\e2e\variedades.spec.js:21:5 ÔÇ║ fichas y cambio de uso en dark, 820px
+[179/191] tests\e2e\variedades.spec.js:21:5 ÔÇ║ fichas y cambio de uso en dark, 1440px
+[180/191] tests\e2e\variedades.spec.js:81:1 ÔÇ║ canguil ofrece su ficha y evita una simulaci├│n espec├¡fica sin soporte
+[181/191] tests\e2e\workflows.spec.js:20:1 ÔÇ║ simular desde el formulario conserva el resultado y lo guarda en historial
+[182/191] tests\e2e\workflows.spec.js:51:1 ÔÇ║ descarga JSON incluye todas las p├íginas y mediciones de la cuenta
+[183/191] tests\e2e\workflows.spec.js:68:1 ÔÇ║ registro de campo guarda un cambio y conserva los dem├ís grupos
+[184/191] tests\e2e\workspace.spec.js:9:3 ÔÇ║ navegaci├│n del espacio de trabajo 390px dark
+[185/191] tests\e2e\workspace.spec.js:9:3 ÔÇ║ navegaci├│n del espacio de trabajo 390px light
+[186/191] tests\e2e\workspace.spec.js:9:3 ÔÇ║ navegaci├│n del espacio de trabajo 768px dark
+[187/191] tests\e2e\workspace.spec.js:9:3 ÔÇ║ navegaci├│n del espacio de trabajo 768px light
+[188/191] tests\e2e\workspace.spec.js:9:3 ÔÇ║ navegaci├│n del espacio de trabajo 1440px dark
+[189/191] tests\e2e\workspace.spec.js:9:3 ÔÇ║ navegaci├│n del espacio de trabajo 1440px light
+[190/191] tests\e2e\workspace.spec.js:48:1 ÔÇ║ Siembra guarda el plan con la API real y lo conserva al recargar
+[191/191] tests\e2e\workspace.spec.js:57:1 ÔÇ║ Clima conserva una observaci├│n real de la API y la muestra despu├®s de recargar
+  11 skipped
+  180 passed (3.9m)

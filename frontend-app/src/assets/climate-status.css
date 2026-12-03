@@ -1,55 +1,11 @@
-/*
- * Panel de estado agrícola de Clima y cultivo.
- * Misma dirección de arte oscura que el hero público, construida con tokens
- * primitivos del sistema. Se carga después de clm-panel.css.
- */
-
+/* Indicadores climáticos y etapas de cultivo dentro del panel de parcela. */
 .zeasys-workspace .climate-status-panel {
-  --cs-950: var(--zi-forest-950, #031109);
-  --cs-850: var(--zi-forest-850, #0b2417);
-  --cs-ink: var(--zi-paper-50, #f6f9f4);
-  --cs-muted: var(--zi-paper-200, #dfeade);
-  --cs-leaf: var(--zi-leaf-400, #9fc862);
-  --cs-line: rgba(243, 241, 235, .14);
-  /* Valor oscuro del token de riesgo: garantiza contraste sobre el panel. */
-  --zs-danger: #e5a379;
-
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: 0 0 1.35rem;
-  padding: clamp(1.1rem, 2vw, 1.65rem);
-  border: 1px solid var(--cs-line);
-  border-radius: 18px;
-  background: linear-gradient(155deg, var(--cs-850), var(--cs-950));
-  box-shadow: var(--zs-shadow-raised);
-  color: var(--cs-ink);
+  --cs-ink: var(--parcel-ink);
+  --cs-muted: var(--parcel-muted);
+  --cs-leaf: var(--parcel-accent);
+  --cs-line: var(--parcel-line);
+  margin: 0 0 1.25rem;
 }
-
-/* Curvas de contorno muy tenues, sin imagen externa ni JS. */
-.zeasys-workspace .climate-status-panel::before {
-  content: "";
-  position: absolute;
-  inset: -40% -10% -30% -10%;
-  z-index: -1;
-  background:
-    repeating-radial-gradient(ellipse at 78% 18%, transparent 0 26px, rgba(159, 200, 98, .07) 27px 28px, transparent 29px 56px),
-    repeating-radial-gradient(ellipse at 8% 96%, transparent 0 34px, rgba(136, 160, 146, .06) 35px 36px, transparent 37px 72px);
-  transform: rotate(-6deg);
-  pointer-events: none;
-}
-
-/* Límite con styles.css: el tema claro fuerza texto oscuro en todos los párrafos. */
-body.light-theme .zeasys-workspace .climate-status-panel,
-body.light-theme .zeasys-workspace .climate-status-panel * { color: var(--cs-ink) !important; }
-body.light-theme .zeasys-workspace .climate-status-panel :is(
-  .climate-status-kicker, .climate-status-label, .climate-status-detail,
-  .climate-status-delta, .climate-stage-caption, .climate-status-source,
-  .climate-reading-title, .climate-stage-code, .climate-status-card-body > span
-) { color: var(--cs-muted) !important; }
-body.light-theme .zeasys-workspace .climate-status-panel :is(.climate-status-value--risk) { color: var(--zs-danger) !important; }
-body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk .climate-status-value { color: var(--cs-ink) !important; }
-body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk svg { color: var(--zs-warning) !important; }
 
 .zeasys-workspace .climate-status-kicker {
   display: block;
@@ -70,7 +26,7 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
 
 .zeasys-workspace .climate-status-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(220px, 1.15fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -85,7 +41,7 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
   padding: 14px 16px;
   border: 1px solid var(--cs-line);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(243, 241, 235, .065), rgba(243, 241, 235, .02));
+  background: var(--parcel-tile);
   color: var(--cs-ink);
   text-align: left;
   cursor: pointer;
@@ -94,7 +50,7 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
 
 .zeasys-workspace .climate-status-card:hover {
   border-color: color-mix(in srgb, var(--cs-leaf) 45%, transparent);
-  background: linear-gradient(180deg, rgba(243, 241, 235, .1), rgba(243, 241, 235, .03));
+  background: var(--parcel-hover);
   transform: translateY(-1px);
 }
 
@@ -104,7 +60,7 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
 }
 
 .zeasys-workspace .climate-status-card > svg { color: var(--cs-leaf); flex: none; }
-.zeasys-workspace .climate-status-card-body { display: flex; flex-direction: column; gap: .22rem; min-width: 0; }
+.zeasys-workspace .climate-status-card .climate-status-card-body { align-items: flex-start; display: flex; flex-direction: column; gap: .22rem; min-width: 0; }
 
 .zeasys-workspace .climate-status-value {
   color: var(--cs-ink);
@@ -116,8 +72,8 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
 }
 
 .zeasys-workspace .climate-status-value small { font-size: .55em; font-weight: 650; letter-spacing: 0; }
-.zeasys-workspace .climate-status-value--risk { color: var(--zs-danger); font-size: clamp(1.15rem, 1.6vw, 1.5rem); }
-.zeasys-workspace .climate-status-card--enso .climate-status-value--risk em { font-size: .62em; font-style: normal; font-weight: 650; }
+.zeasys-workspace .climate-status-value--risk { color: var(--parcel-warning); font-size: clamp(1.15rem, 1.6vw, 1.5rem); }
+.zeasys-workspace .climate-status-card--enso .climate-status-value em { font-size: .62em; font-style: normal; font-weight: 650; }
 
 .zeasys-workspace .climate-status-label {
   color: var(--cs-muted);
@@ -144,11 +100,12 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
 }
 .zeasys-workspace .climate-status-card .climate-reading-title { margin-top: auto; color: var(--cs-muted); font-size: 10.5px; font-weight: 650; }
 
-.zeasys-workspace .climate-status-risk {
-  border-color: color-mix(in srgb, var(--zs-warning) 52%, transparent);
-  background: color-mix(in srgb, var(--zs-warning) 8%, transparent);
+.zeasys-workspace .climate-status-risk[data-elevated="true"] {
+  border-color: color-mix(in srgb, var(--parcel-warning) 52%, transparent);
+  background: color-mix(in srgb, var(--parcel-warning) 8%, transparent);
 }
-.zeasys-workspace .climate-status-risk > svg { color: var(--zs-warning); }
+.zeasys-workspace .climate-status-risk[data-elevated="true"] > svg { color: var(--parcel-warning); }
+.zeasys-workspace .climate-status-risk[data-elevated="false"] .climate-status-value { color: var(--cs-ink); }
 
 .zeasys-workspace .climate-status-divider {
   height: 1px;
@@ -188,7 +145,7 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
   padding: 10px 12px;
   border: 1px solid var(--cs-line);
   border-radius: 10px;
-  background: rgba(243, 241, 235, .035);
+  background: var(--parcel-tile);
 }
 
 .zeasys-workspace .climate-stage.is-reached { border-color: color-mix(in srgb, var(--cs-leaf) 25%, transparent); }
@@ -214,8 +171,9 @@ body.light-theme .zeasys-workspace .climate-status-panel .climate-status-risk sv
   line-height: 1.5;
 }
 
-@media (max-width: 1100px) {
+@media (min-width: 641px) and (max-width: 900px) {
   .zeasys-workspace .climate-status-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zeasys-workspace .climate-status-risk { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {

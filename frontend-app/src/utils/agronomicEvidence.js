@@ -60,7 +60,7 @@ function catalogEvents(rows, year, phase) {
     const endDay = Number(match[2] ?? match[1]);
     const lastDay = new Date(year, month + 1, 0).getDate();
     if (startDay < 1 || endDay < startDay || endDay > lastDay) return [];
-    return [{ start: new Date(year, month, startDay), end: new Date(year, month, endDay), title: item.estado || 'Referencia de catálogo', color: phase === 'cosecha' ? 'harvest' : 'info', phase, description: `${item.nota || ''} Fuente: ${item.fuente}. Referencia de catálogo; no es un pronóstico.`, monthKey: months[month] }];
+    return [{ start: new Date(year, month, startDay), end: new Date(year, month, endDay), title: item.estado || 'Referencia de catálogo', color: phase === 'cosecha' ? 'harvest' : 'info', phase, description: `${item.nota || ''} Referencia de catálogo; no es un pronóstico.`, monthKey: months[month] }];
   });
 }
 
@@ -68,7 +68,7 @@ export function recordedCropEvents(calendar) {
   return (Array.isArray(calendar?.eventos) ? calendar.eventos : []).flatMap(row => {
     const date = evidenceDate(row?.fecha);
     if (!date || !row.fuente || !['siembra_registrada','siembra_simulada','fin_ciclo_estimado'].includes(row.tipo)) return [];
-    return [{start:date,end:date,title:row.titulo,color:row.tipo === 'fin_ciclo_estimado' ? 'harvest':'info',description:`${row.nota || ''} Fuente: ${row.fuente}.`,phase:row.tipo,monthKey:months[date.getMonth()]}];
+    return [{start:date,end:date,title:row.titulo,color:row.tipo === 'fin_ciclo_estimado' ? 'harvest':'info',description:row.nota || '',phase:row.tipo,monthKey:months[date.getMonth()]}];
   });
 }
 

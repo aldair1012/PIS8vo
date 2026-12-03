@@ -7,10 +7,10 @@ async function layoutMetrics(page) {
     const selectors = [
       '.zeasys-home-nav', '.zeasys-home-brand', '.zeasys-home-links',
       '.zeasys-home-nav-actions', '.zeasys-theme-toggle', '.zeasys-nav-login',
-      '.zeasys-home-hero', '.zeasys-home-hero-copy', '.zeasys-home-hero h1',
-      '.zeasys-home-hero h1 span', '.zeasys-home-lead', '.zeasys-hero-steps',
-      '.zeasys-hero-actions', '.zeasys-hero-visual', '.zeasys-hero-flip',
-      '.zeasys-hero-flip-front', '.zeasys-login-card', '.zeasys-auth-mode-card',
+      '.zea-intro', '.zea-intro-copy', '.zea-intro-copy h1',
+      '.zea-intro-tools li', '.zea-intro-copy p', '.zea-intro-tools',
+      '.zea-intro-actions', '.zea-intro-art', '.zeasys-hero-flip',
+      '.zea-field-face', '.zeasys-login-card', '.zeasys-auth-mode-card',
       '.zeasys-login-card-head', '.zeasys-google-signin', '.zeasys-login-divider',
       '.zeasys-login-form', '.zeasys-login-form input', '.zeasys-submit-btn',
       '.zeasys-register-prompt', '.zeasys-section-heading',
@@ -45,7 +45,7 @@ for (const width of [390, 768, 1440, 1920]) {
 
     for (const state of ['portada', 'acceso', 'registro']) {
       if (state === 'acceso') {
-        await page.locator('.zeasys-hero-actions button').filter({ hasText: 'Ingresar' }).click();
+        await page.locator('.zea-intro-actions button').filter({ hasText: 'Ingresar' }).click();
         await expect(page.locator('.zeasys-login-card')).toHaveAttribute('aria-hidden', 'false');
         await expect(page.locator('.zeasys-login-form input[type="email"]')).toBeFocused();
       } else if (state === 'registro') {
@@ -62,7 +62,7 @@ for (const width of [390, 768, 1440, 1920]) {
       await page.getByRole('button', { name: 'Cambiar a modo claro' }).click();
       await page.mouse.move(0, 0);
       await expect(page.locator('.zeasys-home--light')).toBeVisible();
-      await expect(page.locator('.zeasys-home-hero')).toHaveCSS('color-scheme', 'dark');
+      await expect(page.locator('.zea-intro')).toHaveCSS('background-color', 'rgb(250, 249, 248)');
       await expect.poll(() => layoutMetrics(page), { message: `${state}: la geometría debe ser igual en ambos temas` }).toEqual(dark);
       const navbarSurface = await page.locator('.zeasys-home-nav').evaluate(element => {
         const css = getComputedStyle(element);
@@ -73,7 +73,7 @@ for (const width of [390, 768, 1440, 1920]) {
       await page.getByRole('button', { name: 'Cambiar a modo oscuro' }).click();
       await page.mouse.move(0, 0);
       await expect(page.locator('.zeasys-home--dark')).toBeVisible();
-      await expect(page.locator('.zeasys-home-hero')).toHaveCSS('color-scheme', 'dark');
+      await expect(page.locator('.zea-intro')).toHaveCSS('background-color', 'rgb(37, 45, 41)');
       await expect.poll(() => layoutMetrics(page)).toEqual(dark);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
@@ -127,7 +127,7 @@ test('acceso con almacenamiento restringido y control de contraseña por teclado
   });
   await page.route('**/api/auth/yo', route => route.fulfill({ json: { autenticado: false } }));
   await page.goto('/');
-  await page.locator('.zeasys-hero-actions').getByRole('button', { name: 'Ingresar' }).click();
+  await page.locator('.zea-intro-actions').getByRole('button', { name: 'Ingresar' }).click();
   const card = page.locator('#zeasys-login-card');
   const password = card.getByLabel('Contraseña', { exact: true });
   await password.fill('Muestra-2026!');

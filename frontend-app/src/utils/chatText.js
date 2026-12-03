@@ -21,3 +21,22 @@ export const normalizarTextoChat = (valor) => {
 
   return Object.values(valor).map(normalizarTextoChat).filter(Boolean).join('\n');
 };
+
+// Algunos proveedores agregan una bibliografía en el texto además de los metadatos.
+export function textoRespuestaVisible(texto, mostrarReferencias = false) {
+  if (mostrarReferencias || !texto) return texto;
+  const encabezado = /^(?:#{1,6}\s*)?(?:\*\*)?(?:fuentes?|referencias(?: bibliográficas)?|bibliografía)(?: (?:consultadas?|utilizadas?))?(?:\*\*)?\s*(?::(.*)|$)/iu;
+  const visibles = [];
+  let enBibliografia = false;
+  for (const linea of texto.split('\n')) {
+    const titulo = linea.trim().match(encabezado);
+    if (titulo) {
+      enBibliografia = !(titulo[1] || '').replaceAll('*', '').trim();
+      continue;
+    }
+    if (enBibliografia && !/^#{1,6}\s/.test(linea.trim())) continue;
+    enBibliografia = false;
+    visibles.push(linea);
+  }
+  return visibles.join('\n').trimEnd();
+}

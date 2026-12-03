@@ -51,7 +51,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.mode === 'navigate' && ['', 'index.html', 'offline.html'].includes(path)) {
-    event.respondWith(fetch(request).catch(async () => (await caches.open(CACHE_BASE)).match(OFFLINE_URL)));
+    const offlinePage = async () => (await caches.open(CACHE_BASE)).match(OFFLINE_URL);
+    // La red local puede llegar a XAMPP incluso cuando el equipo informa que está sin internet.
+    event.respondWith(fetch(request, { cache: 'no-store' }).catch(offlinePage));
     return;
   }
 

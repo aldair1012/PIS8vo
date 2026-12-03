@@ -20,10 +20,10 @@ export default function PreciosProvincia({ provinciaParcela, preview, aplicar })
       return <div key={nombre}><strong>{nombre} · {Math.round(100*factor)} % del precio base</strong><p>{valor == null ? 'Falta precio' : moneda(valor) + '/qq'}</p>
         <span>{valor == null || preview.yieldQq == null || preview.costPerHa == null ? 'Completa el presupuesto para ver el margen.' : 'Margen ' + moneda(preview.yieldQq*valor-preview.costPerHa) + '/ha'}</span></div>;
     })}</div>
-    <details><summary>Precios mensuales al productor por provincia · MAGP/SIPA</summary>
+    <details><summary>Precios mensuales al productor por provincia</summary>
       <p>Maíz duro seco estandarizado al 13 % de humedad y 1 % de impurezas. USD por 100 libras. Edición de {precios.edicion.toLowerCase()}. Los meses disponibles corresponden a observaciones publicadas.</p>
       <label>Provincia de la serie <select value={provincia} onChange={e => {setProvincia(e.target.value); setFecha('');}}><option value="">Elige una provincia</option>{provincias.map(p => <option key={p}>{p}</option>)}</select></label>{provincia && <>
         <label>Mes observado <select value={mes} onChange={e=>setFecha(e.target.value)}>{meses.map(m=><option key={m}>{m}</option>)}</select></label>
         <p>{mes} · {moneda(precio)}/qq</p><button type="button" className="btn btn-secondary" onClick={()=>aplicar(precio)}>Usar este precio en el presupuesto</button></>}
-      <p><a href={precios.fuente}>Descargar serie oficial del MAGP</a></p></details></section>;
+      </details></section>;
 }

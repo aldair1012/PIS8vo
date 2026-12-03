@@ -50,3 +50,43 @@ export function financeSourceLabel(source) {
     no_disponible: 'Sin dato de origen',
   })[source] ?? 'Origen no documentado';
 }
+
+export const formatCurrency = (value) => financeNumber(value) === null
+  ? 'No disponible'
+  : `$${Number(value).toLocaleString('es-EC', { maximumFractionDigits: 2 })}`;
+export const formatNumber = (value, digits = 2) => financeNumber(value) === null ? 'No disponible' : Number(value).toLocaleString('es-EC', { maximumFractionDigits: digits });
+
+export function financeIndicators(data) {
+  const kpis = data?.kpis ?? {};
+  const costs = Array.isArray(data?.waterfall_costos) ? data.waterfall_costos : [];
+  const ingresoBruto = financeNumber(
+    costs.find(item => item?.label === 'Ingreso Bruto')?.amount
+      ?? kpis.ingreso_bruto
+      ?? kpis.ingreso_bruto_parcela
+  );
+  const margenNeto = financeNumber(kpis.margen_neto);
+  const margenBruto = financeNumber(kpis.margen_bruto);
+  const costoTotal = financeNumber(data?.costo_total);
+  const beneficioCosto = ingresoBruto !== null && costoTotal !== null && costoTotal > 0
+    ? Number((ingresoBruto / costoTotal).toFixed(2))
+    : null;
+  const costosFijosKpi = financeNumber(kpis.costos_fijos ?? kpis.costo_fijo ?? data?.datos_base_sistema?.costos_fijos);
+  const puntoEquilibrio = financeNumber(kpis.punto_equilibrio);
+  const precioPiso = financeNumber(kpis.precio_piso_qq);
+  const margenSeguridad = financeNumber(kpis.margen_seguridad ?? kpis.margen_seguridad_pct);
+  const fraccionCubreCostos = financeNumber(data?.resumen_descriptivo?.fraccion_cubre_costos_pct);
+  const muestraDescriptiva = financeNumber(data?.resumen_descriptivo?.muestra);
+  const probabilidadCalibrada = financeNumber(kpis.prob_superar_break_even);
+  const retornoInversion = financeNumber(kpis.roi);
+  const gananciaPorDolar = financeNumber(kpis.ganancia_por_dolar);
+  const tirEstimada = financeNumber(kpis.tir ?? kpis.tir_estimada);
+  const riesgoFinanciero = String(kpis.riesgo_financiero?.nivel ?? kpis.riesgo_financiero ?? '').trim();
+  const riesgoEstado = /alto|elevado|critico|crítico/i.test(riesgoFinanciero) ? 'riesgoso' : (/bajo/i.test(riesgoFinanciero) ? 'favorable' : 'regular');
+  return {
+    ingresoBruto, margenNeto, margenBruto, costoTotal,
+    beneficioCosto, costosFijosKpi, puntoEquilibrio, precioPiso,
+    margenSeguridad, fraccionCubreCostos, muestraDescriptiva, probabilidadCalibrada,
+    retornoInversion, gananciaPorDolar, tirEstimada, riesgoFinanciero,
+    riesgoEstado,
+  };
+}

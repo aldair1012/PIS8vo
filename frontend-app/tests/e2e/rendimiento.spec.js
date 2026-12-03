@@ -46,7 +46,7 @@ test('memoria de campañas envía el pesaje y muestra el tamaño de la muestra',
   await panel.getByLabel('Grano total pesado').fill('0');
   await panel.getByLabel('Superficie cosechada').fill('0.5');
   await panel.getByLabel('Humedad a la que se expresa').fill('14');
-  await panel.getByLabel('Fuente del pesaje').fill('Comprobante de prueba');
+  await panel.getByLabel('Identificación del comprobante de pesaje').fill('Comprobante de prueba');
   await panel.getByLabel('Confirmo la misma superficie').check();
   let enviado;
   await page.route('**/api/rendimiento/campanas/cosecha', r => {

@@ -61,7 +61,7 @@ final class GuiaCalendarioAgricola
             'riego' => [
                 'registrado' => $parcela['riego_tipo'] ?? null,
                 'nota' => $familia === 'sierra'
-                    ? 'INIAP contempla otras épocas con riego para cosechar en choclo. Esta condición no se extiende automáticamente al grano seco o al canguil.'
+                    ? 'Con riego se contemplan otras épocas de siembra para cosechar en choclo. Esta condición no se extiende automáticamente al grano seco o al canguil.'
                     : 'El agua disponible y el inicio de las lluvias deben confirmarse antes de escoger el día de siembra.',
             ],
             'vigilancia_actual' => ['estado' => 'sin_reporte_verificado_por_parcela','nota' => 'No hay un reporte actual integrado para esta parcela. Los antecedentes provinciales no confirman una plaga o enfermedad activa.'],

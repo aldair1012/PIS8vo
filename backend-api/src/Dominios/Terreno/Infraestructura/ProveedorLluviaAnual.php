@@ -89,7 +89,7 @@ final class ProveedorLluviaAnual implements \ZeaSys\Dominios\Terreno\Dominio\Pro
         }
         // No publicar un promedio parcial como la referencia completa de treinta años.
         if (count($totals)!==30) return null;
-        return ['valor'=>round(array_sum($totals)/30,1),'unidad'=>'mm/año','fuente'=>'Open-Meteo Historical · ERA5','url'=>'https://open-meteo.com/en/docs/historical-weather-api','tipo'=>'reanalisis_historico','periodo'=>'1991–2020','años_completos'=>30,'resolucion'=>'0,25° (aproximadamente 25 km)','metodo'=>'Promedio de treinta totales anuales completos a partir de precipitación diaria','serie'=>$series,'nota'=>'Estimación de reanálisis meteorológico; no es una observación de estación INAMHI ni un pronóstico de la campaña.'];
+        return ['valor'=>round(array_sum($totals)/30,1),'unidad'=>'mm/año','fuente'=>'Open-Meteo Historical · ERA5','url'=>'https://open-meteo.com/en/docs/historical-weather-api','tipo'=>'reanalisis_historico','periodo'=>'1991–2020','años_completos'=>30,'resolucion'=>'0,25° (aproximadamente 25 km)','metodo'=>'Promedio de treinta totales anuales completos a partir de precipitación diaria','serie'=>$series,'nota'=>'Estimación de reanálisis meteorológico; no es una observación de estación ni un pronóstico de la campaña.'];
     }
 
     private function json(string $url): ?array

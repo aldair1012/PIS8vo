@@ -14,9 +14,9 @@ const sizes = [
 
 async function expectContentFits(page, state) {
   const problems = await page.evaluate(currentState => {
-    const face = document.querySelector(currentState === 'portada' ? '.zeasys-hero-flip-front' : '.zeasys-hero-auth-back');
+    const face = document.querySelector(currentState === 'portada' ? '.zea-field-face' : '.zeasys-hero-auth-back');
     const selectors = currentState === 'portada'
-      ? ['.zeasys-visual-heading', '.zeasys-dashboard-preview', '.zeasys-preview-meta']
+      ? ['img']
       : ['.zeasys-login-card-head', '.zeasys-login-form', '.zeasys-submit-btn', '.zeasys-register-prompt'];
     const boundary = face.getBoundingClientRect();
     const issues = [];
@@ -39,7 +39,7 @@ for (const [width, height] of sizes) {
     await page.goto('/');      await page.evaluate(() => document.fonts.ready);
     for (const state of ['portada', 'acceso', 'registro']) {
       if (state === 'acceso') {
-        await page.locator('.zeasys-hero-actions button').filter({ hasText: 'Ingresar' }).click();
+        await page.locator('.zea-intro-actions button').filter({ hasText: 'Ingresar' }).click();
         await expect(page.locator('.zeasys-login-form input[type="email"]')).toBeFocused();
       } else if (state === 'registro') {
         await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
@@ -55,7 +55,7 @@ for (const [width, height] of sizes) {
         await page.waitForTimeout(120);
         await expectContentFits(page, state);
         if (state === 'portada' && width === 944) {
-          const bottom = await page.locator('.zeasys-hero-flip-front').evaluate(e => e.getBoundingClientRect().bottom + scrollY);
+          const bottom = await page.locator('.zea-field-face').evaluate(e => e.getBoundingClientRect().bottom + scrollY);
           expect(bottom, 'La vista de parcela completa debe caber en la ventana de la captura').toBeLessThan(height - 16);
         }
       }

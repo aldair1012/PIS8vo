@@ -171,15 +171,20 @@ test('GeminiFlowise: la regla del prompt prioriza el borrador de simulación', f
     assert_contains('fuente principal', $prompt);
 });
 
-test('GeminiFlowise: el prompt pide respuestas directas y cita documentos utilizados', function (): void {
+test('GeminiFlowise: el prompt pide respuestas directas y reserva las citas para peticiones explícitas', function (): void {
     $gemini = new GeminiFlowise();
     $metodo = new ReflectionMethod(GeminiFlowise::class, 'construirPrompt');
     $metodo->setAccessible(true);
     $prompt = $metodo->invoke($gemini, '¿Qué recomiendas?', '{"precio_maiz":{"promedio":18.53}}');
 
     assert_contains('sin plantillas', $prompt);
-    assert_contains('incluye la cita cuando uses documentos', $prompt);
-    assert_contains('evita proveedores y datos de relleno', $prompt);
+    assert_contains('sin mencionar fuentes', $prompt);
+    foreach (['¿Cuáles son tus fuentes?', '¿De dónde sale ese dato?', 'Dame las referencias', '¿En qué te basas?', '¿De dónde lo sacaste?', '¿Quién publica estos datos?'] as $consulta) {
+        assert_contains('El usuario solicita referencias', $metodo->invoke($gemini, $consulta, '{}'));
+    }
+    foreach (['Precio de referencia', 'Necesito una fuente de nitrógeno', 'Explícalo sin fuentes', 'No incluyas citas'] as $consulta) {
+        assert_contains('sin mencionar fuentes', $metodo->invoke($gemini, $consulta, '{}'));
+    }
     assert_true(mb_strlen($prompt, 'UTF-8') <= 12000, 'La consulta no debe superar el límite del prompt');
 });
 
@@ -336,4 +341,15 @@ test('RecuperadorChroma: acepta direcciones internas configuradas sin alterar ru
         $prevChroma === false ? putenv('ZEASYS_CHROMA_URL') : putenv('ZEASYS_CHROMA_URL=' . $prevChroma);
         $prevOllama === false ? putenv('ZEASYS_OLLAMA_URL') : putenv('ZEASYS_OLLAMA_URL=' . $prevOllama);
     }
+});
+
+test('el chat conserva la metodología y distingue los enlaces del turno anterior', function (): void {
+    $cliente = new GeminiFlowise();
+    $compactar = new ReflectionMethod($cliente, 'compactarContextoParaConsulta');
+    $contexto = ['panel_actual' => 'climate', 'consultas_del_turno_anterior' => ['web' => [['titulo' => 'Observaciones', 'url' => 'https://example.org/observaciones']]]];
+    $datos = json_decode($compactar->invoke($cliente, $contexto, '¿De dónde sale ese dato?'), true, 512, JSON_THROW_ON_ERROR);
+    assert_contains('FAO-56', $datos['metodologia_del_panel']['coeficiente Kc del maíz']);
+    assert_equals('Observaciones', $datos['consultas_del_turno_anterior']['web'][0]['titulo']);
+    $normal = json_decode($compactar->invoke($cliente, ['panel_actual' => 'climate'], '¿Cuánta lluvia espero?'), true, 512, JSON_THROW_ON_ERROR);
+    assert_true(!isset($normal['metodologia_del_panel']));
 });

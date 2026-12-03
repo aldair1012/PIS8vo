@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { chatService } from '../services/api';
 
 export function AvisoAsistente() {
-  return <p>El asistente envía a Gemini tu pregunta, historial reciente y contexto de la parcela, que puede incluir ubicación, mediciones y simulaciones. Puede consultar fuentes con Google. Puedes retirar la autorización en Configuración. <a href="./privacidad.html" target="_blank" rel="noreferrer">Política de datos personales</a></p>;
+  return <p>El asistente envía a Gemini tu pregunta, historial reciente y contexto de la parcela, que puede incluir ubicación, mediciones y simulaciones. Puede realizar búsquedas con Google. Puedes retirar la autorización en Configuración. <a href="./privacidad.html" target="_blank" rel="noreferrer">Política de datos personales</a></p>;
 }
 
 export default function PrivacidadAsistente() {

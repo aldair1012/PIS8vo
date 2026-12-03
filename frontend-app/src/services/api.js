@@ -35,6 +35,13 @@ API.interceptors.response.use((response) => {
   return Promise.reject(error);
 });
 
+export const getClimateData = async (parcelaId = null, año = null, options = {}) => {
+  const params = { ...options.params };
+  if (parcelaId !== null && parcelaId !== '') params.parcela_id = parcelaId;
+  if (año !== null && año !== '') params.año = año;
+  return API.get('/api/clima', { ...options, params });
+};
+
 export const acompanamientoService = {
   panel: async () => (await API.get('/api/acompanamiento')).data,
   conceder: (parcela_id, correo) => API.post('/api/acompanamiento/accesos', { parcela_id, correo }),
@@ -200,11 +207,7 @@ export const dssService = {
     url: '/api/clima/avisos', method, params: { parcela_id: id }, data,
   })).data,
   getClimaData: async (parcelaId = null, año = null, options = {}) => {
-    const query = new URLSearchParams();
-    if (parcelaId !== null && parcelaId !== '') query.set('parcela_id', parcelaId);
-    if (año !== null && año !== '') query.set('año', año);
-    const qStr = query.size > 0 ? `?${query.toString()}` : '';
-    const response = await API.get(`/api/clima${qStr}`, options);
+    const response = await getClimateData(parcelaId, año, options);
     return response.data;
   },
   getRendimientoData: async (parcelaId = null, año = null) => {

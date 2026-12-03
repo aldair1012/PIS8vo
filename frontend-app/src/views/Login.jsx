@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Activity,
+  Layers3,
   ArrowRight,
   BarChart3,
   CheckCircle2,
@@ -15,7 +15,7 @@ import {
   Menu,
   Moon,
   Sun,
-  TrendingUp,
+  MessagesSquare,
   User,
   X,
 } from 'lucide-react';
@@ -28,8 +28,8 @@ import climateSoilPhoto from '../assets/landing/climate-soil.webp';
 import decisionsPhoto from '../assets/landing/field-decisions.webp';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '200107748008-3j1itt8eobnbec6ur1n4vguj4r999k3d.apps.googleusercontent.com';
-const HERO_FLIP_DURATION_MS = 1020;
-const HERO_FLIP_REDUCED_DURATION_MS = 420;
+const HERO_FLIP_DURATION_MS = 560;
+const HERO_FLIP_REDUCED_DURATION_MS = 0;
 
 function CapabilityFlipCard({ icon, tone, title, summary, details, href, linkLabel, image, imagePosition = 'center' }) {
   const [flipped, setFlipped] = useState(false);
@@ -144,7 +144,7 @@ function AccessCard({
 }) {
   return (
     <div ref={containerRef} id="zeasys-login-card" className={`zeasys-login-card${registering ? ' zeasys-login-card--register' : ''}${className ? ` ${className}` : ''}`} aria-hidden={ariaHidden} inert={ariaHidden}>
-      {onClose && <button type="button" className="zeasys-auth-close" onClick={onClose} aria-label="Volver a la vista de parcela"><X size={18} /></button>}
+      {onClose && <button type="button" className="zeasys-auth-close" onClick={onClose} aria-label="Volver a la portada"><X size={18} /></button>}
       <div className={`zeasys-auth-mode-card${modeAnimating ? ' is-switching' : ''}`}>
         <header className="zeasys-login-card-head auth-card-heading">
           <PlatformLogo variant="wordmark" size={28} />
@@ -417,9 +417,7 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
         host.replaceChildren();
         window.google.accounts.id.renderButton(host, {
           type: 'standard',
-          // El panel de acceso es oscuro en ambos temas: el botón oficial
-          // siempre en su variante negra para mantener la dirección de arte.
-          theme: 'filled_black',
+          theme: theme === 'light' ? 'outline' : 'filled_black',
           size: 'large',
           text: registering ? 'signup_with' : 'continue_with',
           shape: 'rectangular',
@@ -448,7 +446,7 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
       card?.removeEventListener('transitionend', afterTransition);
       window.removeEventListener('resize', render);
     };
-  }, [authCardOpen, googleStatus, registering]);
+  }, [authCardOpen, googleStatus, registering, theme]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -534,20 +532,33 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [authCardOpen, closeAccess]);
 
-  const focusAuthForm = useCallback((delay = 0) => {
+  const focusAuthForm = useCallback((delay = 0, respectCurrentFocus = false) => {
     if (authFocusTimerRef.current !== null) window.clearTimeout(authFocusTimerRef.current);
     authFocusTimerRef.current = window.setTimeout(() => {
-      authPanelRef.current?.querySelector('input:not([type="checkbox"])')?.focus({ preventScroll: true });
+      const panel = authPanelRef.current;
       authFocusTimerRef.current = null;
+      if (respectCurrentFocus && panel?.contains(document.activeElement)) return;
+      if (panel && (panel.getBoundingClientRect().top > window.innerHeight * .55 || panel.getBoundingClientRect().bottom < 80)) {
+        panel.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      panel?.querySelector('input:not([type="checkbox"])')?.focus({ preventScroll: true });
     }, delay);
   }, []);
+
+  useEffect(() => {
+    if (!authCardOpen) return;
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : HERO_FLIP_DURATION_MS;
+    focusAuthForm(duration, true);
+    const timer = authFocusTimerRef.current;
+    return () => window.clearTimeout(timer);
+  }, [authCardOpen, focusAuthForm]);
 
   const switchAuthMode = (nextMode) => {
     const wantsRegister = nextMode === 'register';
     if (authModeAnimating || registering === wantsRegister) return;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    const modeDuration = reducedMotion ? 380 : 760;
+    const modeDuration = reducedMotion ? 0 : 460;
     const contentSwapDelay = Math.round(modeDuration * 0.48);
 
     setAuthModeAnimating(true);
@@ -572,8 +583,7 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
     const heroSection = document.getElementById('inicio');
     const heroBounds = heroSection?.getBoundingClientRect();
     const needsScroll = Boolean(heroBounds && (heroBounds.bottom < 160 || heroBounds.top > window.innerHeight - 160));
-    const revealDelay = needsScroll ? (reducedMotion ? 140 : 460) : 34;
-    const flipDuration = reducedMotion ? HERO_FLIP_REDUCED_DURATION_MS : HERO_FLIP_DURATION_MS;
+    const revealDelay = reducedMotion ? 0 : 16;
 
     if (authCardOpen) {
       focusAuthForm();
@@ -581,7 +591,7 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
     }
 
     setAuthCardOpen(false);
-    if (needsScroll) heroSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (needsScroll) heroSection?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
 
     // A short two-frame pause guarantees that the browser paints the front face
     // before applying the 180-degree state, so the transition is always visible.
@@ -589,7 +599,6 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
       setAuthCardOpen(true);
       authOpenTimerRef.current = null;
     }, revealDelay);
-    focusAuthForm(revealDelay + flipDuration);
   };
 
   const closeMenu = () => setMobileMenuOpen(false);
@@ -611,32 +620,25 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
       </header>
 
       <main id="contenido-principal">
-        <section
-          id="inicio"
-          className="zeasys-home-hero"
-          style={{ '--hero-photo': `url("${heroPhoto}")` }}
-        >
-          <div className="zeasys-home-hero-copy">
-            <p className="zeasys-hero-kicker">CLIMA · SUELO · PLANIFICACIÓN</p>
-            <h1>Decisiones mejores para <span>cada parcela.</span></h1>
-            <p className="zeasys-home-lead">Ubica tu parcela, prepara una campaña de maíz y compara escenarios de cosecha con sus fuentes y límites a la vista.</p>
-            <ol className="zeasys-hero-steps" aria-label="Cómo empezar"><li><span>01</span> Ubica tu parcela</li><li><span>02</span> Define la campaña</li><li><span>03</span> Revisa escenarios</li></ol>
-            <ul className="zeasys-hero-proof" aria-label="Compromisos de la plataforma"><li><CheckCircle2 size={15} aria-hidden="true" /> Fuentes y periodos visibles</li><li><CheckCircle2 size={15} aria-hidden="true" /> Sin datos inventados</li><li><CheckCircle2 size={15} aria-hidden="true" /> Maíz <span aria-hidden="true">·</span> <em>Zea mays</em></li></ul>
-            <div className="zeasys-hero-actions"><button type="button" className="zeasys-primary-btn" onClick={() => document.getElementById('capacidades')?.scrollIntoView({ behavior: 'smooth' })}>Ver capacidades <ArrowRight size={17} /></button><button ref={heroAccessButtonRef} type="button" className="zeasys-secondary-link zeasys-secondary-button" onClick={irAlAcceso} aria-controls="zeasys-login-card" aria-expanded={authCardOpen}>Ingresar <ArrowRight size={15} /></button></div>
+        <section id="inicio" className="zea-intro" aria-labelledby="zea-intro-title">
+          <div className="zea-intro-copy">
+            <h1 id="zea-intro-title">Cultiva con información.<br />Decide con claridad.</h1>
+            <p>Análisis, seguimiento y gestión de tu cultivo de maíz en una sola plataforma.</p>
+            <div className="zea-intro-actions">
+              <a href="#capacidades">Explorar plataforma <ArrowRight size={18} aria-hidden="true" /></a>
+              <button ref={heroAccessButtonRef} type="button" onClick={irAlAcceso} aria-controls="zeasys-login-card" aria-expanded={authCardOpen}>Ingresar</button>
+            </div>
           </div>
-          <div className="zeasys-hero-visual">
+          <div className="zea-intro-art">
+            <svg width="0" height="0" aria-hidden="true" focusable="false" className="zea-art-mask"><defs>
+              <clipPath id="zea-field-curve" clipPathUnits="objectBoundingBox">
+                <path d="M0,1 C.065,.81 .29,.74 .38,.49 C.48,.20 .55,0 .81,0 H1 V.77 Q1,.94 .82,.955 Z" />
+              </clipPath>
+            </defs></svg>
             <div className={`zeasys-hero-flip${authCardOpen ? ' is-open' : ''}${registering ? ' is-registering' : ''}`}>
               <div className="zeasys-hero-flip-inner">
-                <div className="zeasys-hero-flip-face zeasys-hero-flip-front" aria-hidden={authCardOpen} inert={authCardOpen}>
-                  <div className="zeasys-visual-heading"><span>Vista de parcela</span><h2>Tu campaña, en una sola lectura.</h2><p>Vista ilustrativa de la organización del panel; no muestra resultados reales.</p></div>
-                  <div className="zeasys-dashboard-preview">
-                    <div className="zeasys-preview-topline"><span><Leaf size={14} /> Vista de ejemplo</span><span className="zeasys-status-pill"><span /> Demostración visual</span></div>
-                    <div className="zeasys-preview-location"><MapPin size={13} /> Tu parcela <small>·</small> Tu campaña</div>
-                    <div className="zeasys-preview-main-kpi"><div><span>Rendimiento previsto</span><strong>— <small>t/ha</small></strong></div><div className="zeasys-kpi-up"><TrendingUp size={16} /> Por calcular</div></div>
-                    <div className="zeasys-preview-chart" aria-hidden="true"><span className="chart-bar chart-bar-1" /><span className="chart-bar chart-bar-2" /><span className="chart-bar chart-bar-3" /><span className="chart-bar chart-bar-4" /><span className="chart-bar chart-bar-5" /><span className="chart-bar chart-bar-6" /><span className="chart-line" /></div>
-                    <div className="zeasys-preview-grid"><div><span><CloudSun size={13} /> Riesgo climático</span><strong>Por consultar</strong><em>Según ubicación y fecha</em></div><div><span><Activity size={13} /> Brecha productiva</span><strong>Con referencias</strong><em>Fuente y periodo visibles</em></div></div>
-                    <div className="zeasys-preview-meta"><span>Última lectura <strong>Hoy, 08:40</strong></span><span>Ciclo <strong>Maíz 2026</strong></span></div>
-                  </div>
+                <div className="zea-field-face" aria-hidden={authCardOpen} inert={authCardOpen}>
+                  <img src={heroPhoto} alt="Mazorca de maíz en el cultivo" fetchPriority="high" />
                 </div>
                 <AccessCard
                   containerRef={authPanelRef}
@@ -668,6 +670,14 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
               </div>
             </div>
           </div>
+          <ul className="zea-intro-tools" aria-label="Funciones de ZeaSys">
+            {[
+              [Leaf, 'Monitoreo', 'Clima y registros de tu parcela.'],
+              [BarChart3, 'Análisis', 'Rendimiento y costos del cultivo.'],
+              [Layers3, 'Simulación', 'Escenarios para tu campaña.'],
+              [MessagesSquare, 'Asistente IA', 'Consultas sobre tus datos.'],
+            ].map(([Icon, title, description]) => <li key={title}><Icon size={26} strokeWidth={1.65} aria-hidden="true" /><div><strong>{title}</strong><span>{description}</span></div></li>)}
+          </ul>
         </section>
 
         <section id="capacidades" className="zeasys-capabilities-section">
@@ -684,7 +694,7 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
               icon={<BarChart3 size={21} />}
               title="Rendimiento y brecha"
               summary="Consulta la estimación del modelo y compárala con simulaciones guardadas y referencias agrícolas identificadas."
-              details={['Rendimiento y producción estimados', 'Referencias con fuente y periodo', 'Comparación de simulaciones guardadas']}
+              details={['Rendimiento y producción estimados', 'Promedios por período', 'Comparación de simulaciones guardadas']}
               href="#datos"
               linkLabel="Ver indicadores"
             />
@@ -706,7 +716,7 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
               icon={<ClipboardCheck size={21} />}
               title="Decisiones explicadas"
               summary="Consulta un indicador y recibe una explicación clara conectada con los datos visibles de tu parcela."
-              details={['Contexto específico de la parcela', 'Fuentes y estimaciones identificadas', 'Acciones claras y verificables']}
+              details={['Contexto específico de la parcela', 'Mediciones y estimaciones diferenciadas', 'Acciones claras y verificables']}
               href="#contacto"
               linkLabel="Ver cómo se explica"
             />
@@ -718,9 +728,9 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
           <div className="zeasys-data-card zeasys-data-card--with-model">
             <div className="zeasys-data-card-copy">
               <span className="zeasys-section-kicker">Diseñado para datos, no para suposiciones</span>
-              <h2>Una fuente de verdad para cada decisión agrícola.</h2>
-              <p>Visualiza la procedencia de tus datos, separa valores reales de estimaciones y entiende qué factor está limitando el rendimiento.</p>
-              <ul><li><CheckCircle2 size={17} /> Valores con fuente y estado de disponibilidad</li><li><CheckCircle2 size={17} /> Escenarios comparables antes de cambiar una práctica</li><li><CheckCircle2 size={17} /> Explicaciones con el contexto de tu parcela</li></ul>
+              <h2>Tu parcela en datos, campaña a campaña.</h2>
+              <p>Compara tus mediciones con las estimaciones y revisa qué factores influyen en el rendimiento.</p>
+              <ul><li><CheckCircle2 size={17} /> Mediciones con fecha y unidad</li><li><CheckCircle2 size={17} /> Escenarios comparables antes de cambiar una práctica</li><li><CheckCircle2 size={17} /> Explicaciones con el contexto de tu parcela</li></ul>
             </div>
             <figure className="zeasys-corn-model" aria-label="Cultivo de maíz">
               <CornCobModel />
@@ -737,10 +747,10 @@ export default function Login({ onLoginSuccess, switchToRegister, switchToLogin,
             <a className="zeasys-home-brand" href="#inicio" aria-label="ZeaSys, inicio"><PlatformLogo variant="wordmark" size={34} /></a>
             <p>Sistema de apoyo a decisiones agrícolas que reúne datos de campo, predicciones y contexto productivo en una sola lectura.</p>
             <address className="zeasys-footer-contact"><span><MapPin size={14} /> Ecuador</span><a href="mailto:zeasys123@gmail.com"><Mail size={14} /> zeasys123@gmail.com</a></address>
-            <div className="zeasys-footer-status"><span /> Servicios operativos · Motor XGBoost</div>
+            <div className="zeasys-footer-status"><span /> Motor de simulación · XGBoost</div>
           </div>
           <div className="zeasys-footer-column"><h3>Plataforma</h3><a href="#inicio">Inicio</a><a href="#capacidades">Capacidades</a><a href="#datos">Datos y modelos</a></div>
-          <div className="zeasys-footer-column"><h3>Producto</h3><a href="#inicio">Vista de parcela</a><a href="#capacidades">Decisiones explicadas</a><button type="button" onClick={irAlAcceso}>Ingresar a ZeaSys</button></div>
+          <div className="zeasys-footer-column"><h3>Producto</h3><a href="#inicio">Portada</a><a href="#capacidades">Decisiones explicadas</a><button type="button" onClick={irAlAcceso}>Ingresar a ZeaSys</button></div>
           <div className="zeasys-footer-column"><h3>Soporte</h3><a href="mailto:zeasys123@gmail.com?subject=Ayuda%20con%20ZeaSys">Centro de ayuda</a><a href="mailto:zeasys123@gmail.com?subject=Consulta%20sobre%20ZeaSys">Contacto</a><a href="./privacidad.html">Política de datos personales</a></div>
         </div>
         <div className="zeasys-footer-bottom"><span>© {new Date().getFullYear()} ZeaSys. Todos los derechos reservados.</span><span>Datos claros · Decisiones agrícolas responsables</span></div>

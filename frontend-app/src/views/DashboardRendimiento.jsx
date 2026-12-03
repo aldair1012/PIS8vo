@@ -253,52 +253,34 @@ export default function DashboardRendimiento({ cultivoElegidoId, onNavigate, onD
   return <div className="dashboard-view ydp-dashboard">
     <header className="ydp-page-header">
       <div>
-        <span className="ydp-eyebrow">DECISIONES · RENDIMIENTO</span>
+        <span className="ydp-eyebrow">Rendimiento estimado</span>
         <h1>{lot.nombre_parcela || 'Rendimiento de la parcela'}</h1>
         <p className="ydp-location"><MapPin size={15} aria-hidden="true" />{lot.ubicacion || province || 'Ubicación registrada'}{lot.variedad_maiz && <span>{lot.variedad_maiz}</span>}</p>
       </div>
-      <button className="ydp-primary-action" type="button" onClick={() => onNavigate?.('simular')}><Play size={15} fill="currentColor" />Nueva simulación</button>
+      <div className="data-header-actions"><a className="btn btn-secondary" href="#datos-de-campo">Registro de campo</a><button className="ydp-primary-action" type="button" onClick={() => onNavigate?.('simular')}><Play size={15} fill="currentColor" />Nueva simulación</button></div>
     </header>
+    {hasPrediction && <nav className="parcel-jumps" aria-label="Secciones del panel"><a href="#proyeccion-cosecha">Proyección</a><a href="#escenarios-rendimiento">Comparar escenarios</a><a href="#datos-de-campo">Mediciones</a></nav>}
 
-    {!hasPrediction ? <section className="ydp-prediction-empty">
+    {!hasPrediction ? <section className="ydp-prediction-empty parcel-panel">
       <div><span className="ydp-eyebrow">PROYECCIÓN DEL MODELO</span><h2>Aún no hay una simulación para esta parcela</h2><p>Los indicadores de cosecha aparecerán aquí cuando ejecutes una simulación de rendimiento.</p></div>
       <button type="button" onClick={() => onNavigate?.('simular')}>Ejecutar simulación <ArrowUpRight size={16} /></button>
-    </section> : <>
-      <section className="ydp-metrics" aria-label="Indicadores principales de rendimiento">
+    </section> : <section className="parcel-panel" aria-label="Indicadores principales de rendimiento">
+      <h2 className="parcel-panel-heading" id="proyeccion-cosecha">Proyección de cosecha</h2>
+      <div className="ydp-metrics">
         <MetricCard label="Rendimiento" value={number(yieldValue)} unit="t/ha" detail={`Estimación · ${shortDate(simulation.fecha)}`} icon={Wheat} feature onExplain={()=>explain('Rendimiento',yieldValue,'t/ha','Es la cantidad de cosecha que el modelo estima por cada hectárea.',[yieldUnit,`Estás consultando la ejecución #${simulation.id}. El valor cambia si eliges otra simulación guardada.`])} />
         <MetricCard label="Producción" value={number(productionValue)} unit="t" detail="Cosecha estimada para tu superficie" icon={BarChart3} onExplain={()=>explain('Producción',productionValue,'t',isYieldNumber(productionValue)?'Es la cosecha total estimada para la superficie usada en esta simulación.':'No se conservó una producción total para esta ejecución.',['t significa toneladas. Una tonelada equivale a 1.000 kilogramos.',`Superficie del cálculo: ${number(areaValue)} ha. Rendimiento guardado: ${number(yieldValue)} t/ha.`])} />
         <MetricCard label="Rango orientativo" value={simulation.intervalo_rendimiento ? `${number(simulation.intervalo_rendimiento.min)}–${number(simulation.intervalo_rendimiento.max)}` : '—'} unit="t/ha" detail="Rango aproximado; no garantiza la cosecha" icon={Activity} onExplain={()=>explain('Rango orientativo',simulation.intervalo_rendimiento?`${number(simulation.intervalo_rendimiento.min)}–${number(simulation.intervalo_rendimiento.max)}`:null,'t/ha',simulation.intervalo_rendimiento?'Muestra los dos extremos del rango orientativo conservado con esta simulación.':'No hay un rango orientativo conservado para esta simulación.',[yieldUnit,'El extremo inferior y el superior ayudan a leer la amplitud de la estimación. No garantizan que la cosecha vaya a quedar dentro de esos valores.'])} />
         <MetricCard label="Superficie y escala" value={number(areaValue)} unit="ha" detail="Área utilizada en el cálculo" icon={MapPin} onExplain={()=>explain('Superficie y escala',areaValue,'ha',isYieldNumber(areaValue)?'Es el área usada para calcular la producción de esta simulación.':'No se conservó el área utilizada en esta ejecución.',['ha significa hectáreas. Una hectárea equivale a 10.000 metros cuadrados.','Puede ser diferente del área total de la parcela si simulaste sólo una parte.'])} />
-      </section>
-    </>}
-
-
-
-    <section className="ydp-record-link">
-      <div><strong>Registro de campo</strong><p>{Object.keys(data?.mediciones_campo?.indicadores ?? {}).length ? 'Consulta o actualiza las mediciones que registraste para esta parcela.' : '¿Tienes mediciones de tu parcela? Agrégalas en Registro de campo.'}</p></div>
-      {Object.keys(data?.mediciones_campo?.indicadores ?? {}).length > 0 && <div className="ydp-record-summary">{[["indice_cosecha", "Índice de cosecha"], ["agua_medida", "Capacidad de agua"], ["etapa_observada", "Etapa"], ["incidencia_plaga", "Plantas afectadas"]].filter(([name]) => data.mediciones_campo.indicadores[name]).map(([name, label]) => { const item = data.mediciones_campo.indicadores[name]; return <span key={name}>{label}: <strong>{typeof item.valor === 'number' ? number(item.valor) : item.valor}{item.unidad ? ` ${item.unidad}` : ''}</strong></span>; })}</div>}
-      <div className="ydp-record-actions">
-        <button type="button" onClick={() => (onAbrirRegistroCampo ? onAbrirRegistroCampo() : onNavigate?.('cultivos', 'registro'))}>{Object.keys(data?.mediciones_campo?.indicadores ?? {}).length ? 'Ver o actualizar mediciones' : 'Agregar mediciones'} <ArrowUpRight size={16} aria-hidden="true" /></button>
-        {harvestCsv && <a download={`zeasys-simulacion-${simulation.id}-cosecha.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent('\uFEFF' + harvestCsv)}`}>Descargar ficha para contrastar la simulación #{simulation.id} con la cosecha</a>}
-        <button type="button" className="ydp-ref-summary" onClick={() => setRefAbierto(v => !v)} aria-controls="ydp-ref-details" aria-expanded={refAbierto}>Consultar referencias de la zona <Plus size={16} aria-hidden="true" /></button>
       </div>
-    </section>
-    <CampanasParcela key={lot.id} parcela={lot} simulaciones={simulations} simulacion={simulation} />
-    <section className="ydp-reference-details" id="ydp-ref-details" hidden={!refAbierto}><ReferenciasMaiz provincia={province} /><Panel title="Referencias de contexto" subtitle="Información de fuentes externas para interpretar la parcela" icon={Activity}>
-      <p className="ydp-chart-note">Son referencias o estimaciones de contexto, no mediciones de tu parcela ni resultados de tu simulación.</p>
-      {!(references.potencial_zonal || references.alcanzable_zonal || references.maximo_ensayo_variedad || references.lluvia_historica_inamhi || data?.kpis?.radiacion_par_estimado != null) && <p className="ydp-chart-note">No hay referencias disponibles para esta parcela en este momento. Si aún no tienes una simulación, ejecuta una para consultar las fuentes disponibles.</p>}
-      <div className="ydp-measured-results">
-        {[["Potencial zonal", references.potencial_zonal], ["Rendimiento zonal alcanzable", references.alcanzable_zonal], ["Máximo de ensayo de la variedad", references.maximo_ensayo_variedad]].filter(([, item]) => item).map(([label, item]) => <div key={label}><strong>{label}</strong><span>{number(item.valor)} {item.unidad}</span><small>{item.fuente} {item.periodo ? `· ${item.periodo}` : ''}</small>{item.nota && <small>{item.nota}</small>}{item.url && <a href={item.url} target="_blank" rel="noreferrer">Consultar fuente</a>}</div>)}
-        {references.lluvia_historica_inamhi && <div><strong>Lluvia histórica INAMHI</strong><span>Estación {references.lluvia_historica_inamhi.estacion}</span><small>Periodo {references.lluvia_historica_inamhi.periodo} · distancia {number(references.lluvia_historica_inamhi.distancia_km, 1)} km · {references.lluvia_historica_inamhi.años_con_12_meses} años completos.</small><small>{references.lluvia_historica_inamhi.nota}</small></div>}
-        {data?.kpis?.radiacion_par_estimado != null && <div><strong>Radiación PAR estimada reciente</strong><span>{number(data.kpis.radiacion_par_estimado, 1)} mol/m²/día</span><small>Estimación a partir de radiación solar reciente de Open-Meteo; no es una medición directa.</small></div>}
-      </div>
-    </Panel></section>
+    </section>}
 
-    <div className="ydp-chart-grid">
+
+
+    <div className="ydp-chart-grid" id="escenarios-rendimiento" tabIndex={-1}>
 
 
       {scenarioRows.length > 1 && <Panel title="¿Cuánto producirías en cada escenario?" subtitle="Compara tu simulación con otras condiciones climáticas" icon={Sprout} onExplain={()=>explain('Comparación de escenarios climáticos',null,'','Compara tu simulación con alternativas que cambian condiciones climáticas y mantienen las demás entradas.',[scenarioUnit==='yield'?yieldUnit:'Ahora se muestran toneladas totales para la superficie de la simulación.','Una barra más larga representa un resultado estimado mayor. Usa los controles para cambiar las unidades o consultar un escenario.'],'Son escenarios con condiciones fijas; no son pronósticos del tiempo ni probabilidades de que ocurra cada clima.',scenarioChartContext)} action={<div className="ydp-segmented" role="group" aria-label="Medida del gráfico">{[['yield', 't/ha'], ['production', 'Toneladas']].map(([value, label]) => <button key={value} type="button" aria-pressed={scenarioUnit === value} onClick={() => setScenarioUnit(value)}>{label}</button>)}</div>}>
-        <p className="ydp-chart-note">Son alternativas con condiciones fijas, no pronósticos meteorológicos ni límites optimista/pesimista. Las demás entradas permanecen iguales.</p>
+        <p className="ydp-chart-note">Escenarios simulados · mismo manejo del cultivo.</p>
         <div className="ydp-chart" style={{ height: Math.max(170, scenarioRows.length * 52 + 44) }}>
           <EChart
             ariaLabel="Comparación del rendimiento estimado en distintos escenarios climáticos"
@@ -404,7 +386,7 @@ export default function DashboardRendimiento({ cultivoElegidoId, onNavigate, onD
       </Panel>}
 
       {classScores.length > 0 && <Panel title="¿Cómo clasifica el modelo tu rendimiento?" subtitle="Mayor puntaje significa mayor afinidad con esa categoría" icon={Activity} onExplain={()=>explain('Clasificación del rendimiento',null,'','Muestra cuánto se parece este resultado a cada categoría del clasificador.',['Un puntaje mayor indica más afinidad del modelo con esa categoría.','Los porcentajes son puntajes del clasificador, no porcentajes de cosecha que vas a obtener.'],'No son probabilidades físicas de éxito, pérdida o rendimiento real de tu cultivo.',classScores.map(([categoria,valor])=>({categoria,valor})))}>
-        <p className="ydp-chart-note">Estos puntajes no son probabilidades físicas de cosecha.</p>
+        <p className="ydp-chart-note">Puntaje de clasificación del modelo.</p>
         <div className="ydp-chart" style={{ height: Math.max(145, classScores.length * 42 + 48) }}>
           <EChart
             ariaLabel="Puntajes del clasificador de rendimiento por categoría"
@@ -432,7 +414,7 @@ export default function DashboardRendimiento({ cultivoElegidoId, onNavigate, onD
       </Panel>}
 
       {runs.length > 1 && <Panel title="Simulaciones guardadas de esta parcela" subtitle="Predicciones anteriores del sistema, no cosechas reales" icon={BarChart3} onExplain={()=>explain('Simulaciones guardadas de esta parcela',runs.length,'ejecuciones','Permite revisar los resultados anteriores de esta misma parcela.',[yieldUnit,'Cada barra corresponde a una ejecución. La fecha indica cuándo se hizo el cálculo. Pulsa la barra para consultar sus indicadores.'],simulationLimit,runs.map(row=>({id:row.id,fecha:row.fecha,rendimiento:row.rendimiento_t_ha})))}>
-        <p className="ydp-chart-note">Estos registros proceden del historial de simulaciones de tu cuenta para este lote. La fecha indica cuándo se ejecutó el cálculo. Pulsa una barra para consultar sus indicadores. Se muestran {runs.length} de {simulations.length} ejecuciones cargadas; el análisis usa hasta las 50 más recientes.</p>
+        <p className="ydp-chart-note">{runs.length} de {simulations.length} ejecuciones cargadas; el análisis usa hasta las 50 más recientes.</p>
         <div className="ydp-run-bars">{runs.map((item) => <button key={item.id} type="button" className="ydp-run-bar" aria-pressed={item.id === simulation?.id} onClick={() => setSelection({ lot: key, id: String(item.id) })}>
           <span className="ydp-run-label"><span>#{item.id} · {shortDate(item.fecha)}</span><strong>{number(item.rendimiento_t_ha)} <small>t/ha</small></strong></span>
           <span className="ydp-run-track" aria-hidden="true"><span style={{ width: `${Math.max(0, item.rendimiento_t_ha) / Math.max(0.1, ...runs.map((row) => row.rendimiento_t_ha)) * 100}%` }} /></span>
@@ -446,7 +428,7 @@ export default function DashboardRendimiento({ cultivoElegidoId, onNavigate, onD
       if (id === String(simulation.id)) setSelection({ lot: key, id: String(comparison.id) });
       setComparisonId(id);
     }}>{simulations.map((item) => <option key={item.id} value={item.id}>#{item.id} · {shortDate(item.fecha)}{item.id === simulation.id ? ' · actual (intercambiar)' : ''}</option>)}</select></label>}>
-      <p className="ydp-chart-note">La simulación actual también aparece en la lista. Si la eliges, se intercambian las columnas para que puedas revisar ambas.</p>
+      <p className="ydp-chart-note">Seleccionar la ejecución actual intercambia las columnas.</p>
       <div className="ydp-table-scroll" tabIndex={0} role="region" aria-label="Comparación de simulaciones, tabla desplazable"><table><thead><tr><th>Dato</th><th>Seleccionada · #{simulation.id}</th><th>Comparación · #{comparison.id}</th></tr></thead><tbody>
       {[['Rendimiento (t/ha)', simulation.rendimiento_t_ha, comparison.rendimiento_t_ha], ['Producción (t)', simulation.produccion_total_t, comparison.produccion_total_t], ['Área (ha)', simulation.area_simulada_ha, comparison.area_simulada_ha], ...[...new Set([...Object.keys(simulation.entradas ?? {}), ...Object.keys(comparison.entradas ?? {})])].filter(name => simulation.entradas?.[name] != null || comparison.entradas?.[name] != null).map((name) => [inputLabels[name] ?? name.replaceAll('_', ' '), simulation.entradas?.[name], comparison.entradas?.[name]])].map(([label, a, b]) => <tr key={label}><th scope="row">{label}</th><td>{formatCell(a)}</td><td>{formatCell(b)}</td></tr>)}
       <tr><th scope="row">Lluvia anual de referencia (mm/año)</th>{[simulation,comparison].map(run => {
@@ -454,15 +436,15 @@ export default function DashboardRendimiento({ cultivoElegidoId, onNavigate, onD
         return <td key={run.id}>{item ? <>{number(item.reference.valor)}<small className="ydp-rain-origin">{item.saved ? 'Referencia conservada con esta ejecución' : 'Referencia actual de la parcela'}</small></> : 'Sin referencia disponible'}</td>;
       })}</tr>
       </tbody></table></div>
-      <p className="ydp-chart-note">La lluvia anual de referencia se obtiene por ubicación. Si no quedó conservada con la ejecución, se identifica como referencia actual y no se atribuye al cálculo anterior. La lluvia del ciclo permanece separada.</p>
+      <p className="ydp-chart-note">Lluvia anual por ubicación · se indica si la referencia es guardada o actual.</p>
       <AnnualRainReference reference={data?.lluvia_anual_referencia} />
       <p className="ydp-chart-note">{simulation.area_simulada_ha !== comparison.area_simulada_ha ? 'Las superficies son distintas; compara t/ha antes de comparar toneladas. ' : ''}{!simulation.version_modelo || !comparison.version_modelo ? 'No se puede verificar que ambas ejecuciones usaron la misma versión del modelo.' : simulation.version_modelo !== comparison.version_modelo ? 'Las versiones del modelo son diferentes.' : 'Ambas ejecuciones usaron la misma versión del modelo.'} Las diferencias no demuestran un efecto causal de una sola variable.</p>
     </Panel>}
-      {esMaizDuro && province && history.coverage > 0 && <Panel title={`Histórico de rendimiento · ${province}`} subtitle="Maíz duro seco · promedio provincial SIPA" icon={CalendarDays} className="ydp-panel--history" onExplain={()=>explain(`Histórico de rendimiento · ${province}`,history.coverage,'años publicados','Compara promedios publicados de maíz duro seco de la provincia y de Ecuador.',[yieldUnit,'Cada punto corresponde a un año de la serie SIPA. Las líneas permiten ver cómo cambiaron los promedios regionales.'],'Es una referencia provincial, no una medición de esta parcela ni una predicción de su cosecha.',historyChartContext)} action={<label className="ydp-year-select">Año de referencia<select aria-label="Año de referencia provincial" value={year} onChange={(event) => setYear(Number(event.target.value))}>{historyYears.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>}>
+      {esMaizDuro && province && history.coverage > 0 && <Panel title={`Histórico de rendimiento · ${province}`} subtitle="Maíz duro seco · promedio provincial" icon={CalendarDays} className="ydp-panel--history" onExplain={()=>explain(`Histórico de rendimiento · ${province}`,history.coverage,'años publicados','Compara promedios publicados de maíz duro seco de la provincia y de Ecuador.',[yieldUnit,'Cada punto corresponde a un año de la serie provincial. Las líneas permiten ver cómo cambiaron los promedios regionales.'],'Es una referencia provincial, no una medición de esta parcela ni una predicción de su cosecha.',historyChartContext)} action={<label className="ydp-year-select">Año de referencia<select aria-label="Año de referencia provincial" value={year} onChange={(event) => setYear(Number(event.target.value))}>{historyYears.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>}>
         <div className="ydp-reference-stats">
           <div><span>Provincia · {year}</span><strong>{number(history.selected?.rendimiento_t_ha)} <small>t/ha</small></strong></div>
           <div><span>Ecuador · {year}</span><strong>{number(period?.nacional?.rendimiento_t_ha)} <small>t/ha</small></strong></div>
-          <div><span>Serie SIPA</span><strong>{history.coverage} <small>años publicados</small></strong></div>
+          <div><span>Serie provincial</span><strong>{history.coverage} <small>años publicados</small></strong></div>
         </div>
         <p className="ydp-chart-note">Referencia regional de maíz duro seco; no es una medición ni una predicción de esta parcela y puede no corresponder al tipo de maíz registrado.</p>
         <div className="ydp-history-layout"><div className="ydp-chart ydp-chart--history">
@@ -487,8 +469,28 @@ export default function DashboardRendimiento({ cultivoElegidoId, onNavigate, onD
           />
         </div><EcuadorProvinceMap province={province} /></div>
       </Panel>}
-    {esMaizDuro && (!province || history.coverage === 0) && <section className="ydp-region-empty"><MapPin size={18} /><div><strong>Referencia provincial no disponible</strong><p>No se pudo asociar la ubicación de esta parcela con una provincia incluida en la serie SIPA.</p></div></section>}
+    {esMaizDuro && (!province || history.coverage === 0) && <section className="ydp-region-empty"><MapPin size={18} /><div><strong>Referencia provincial no disponible</strong><p>No se pudo asociar la ubicación de esta parcela con una provincia incluida en la serie histórica.</p></div></section>}
 
+
+    <section className="ydp-record-link" id="datos-de-campo" tabIndex={-1}>
+      <h2>Registro de campo</h2>
+      {Object.keys(data?.mediciones_campo?.indicadores ?? {}).length > 0 && <div className="ydp-record-summary">{[["indice_cosecha", "Índice de cosecha"], ["agua_medida", "Capacidad de agua"], ["etapa_observada", "Etapa"], ["incidencia_plaga", "Plantas afectadas"]].filter(([name]) => data.mediciones_campo.indicadores[name]).map(([name, label]) => { const item = data.mediciones_campo.indicadores[name]; return <span key={name}>{label}: <strong>{typeof item.valor === 'number' ? number(item.valor) : item.valor}{item.unidad ? ` ${item.unidad}` : ''}</strong></span>; })}</div>}
+      <div className="ydp-record-actions">
+        <button type="button" onClick={() => (onAbrirRegistroCampo ? onAbrirRegistroCampo() : onNavigate?.('cultivos', 'registro'))}>{Object.keys(data?.mediciones_campo?.indicadores ?? {}).length ? 'Ver o actualizar mediciones' : 'Agregar mediciones'} <ArrowUpRight size={16} aria-hidden="true" /></button>
+        {harvestCsv && <a download={`zeasys-simulacion-${simulation.id}-cosecha.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent('\uFEFF' + harvestCsv)}`}>Descargar ficha para contrastar la simulación #{simulation.id} con la cosecha</a>}
+        <button type="button" className="ydp-ref-summary" onClick={() => setRefAbierto(v => !v)} aria-controls="ydp-ref-details" aria-expanded={refAbierto}>Consultar referencias de la zona <Plus size={16} aria-hidden="true" /></button>
+      </div>
+    </section>
+    <CampanasParcela key={lot.id} parcela={lot} simulaciones={simulations} simulacion={simulation} />
+    <section className="ydp-reference-details" id="ydp-ref-details" hidden={!refAbierto}><ReferenciasMaiz provincia={province} /><Panel title="Referencias de contexto" subtitle="Valores regionales para comparar con tu parcela" icon={Activity}>
+      <p className="ydp-chart-note">Son referencias o estimaciones de contexto, no mediciones de tu parcela ni resultados de tu simulación.</p>
+      {!(references.potencial_zonal || references.alcanzable_zonal || references.maximo_ensayo_variedad || references.lluvia_historica_inamhi || data?.kpis?.radiacion_par_estimado != null) && <p className="ydp-chart-note">No hay referencias disponibles para esta parcela en este momento. Si aún no tienes una simulación, ejecuta una para ver los valores de la zona.</p>}
+      <div className="ydp-measured-results">
+        {[["Potencial zonal", references.potencial_zonal], ["Rendimiento zonal alcanzable", references.alcanzable_zonal], ["Máximo de ensayo de la variedad", references.maximo_ensayo_variedad]].filter(([, item]) => item).map(([label, item]) => <div key={label}><strong>{label}</strong><span>{number(item.valor)} {item.unidad}</span>{item.periodo && <small>{item.periodo}</small>}{item.nota && <small>{item.nota}</small>}</div>)}
+        {references.lluvia_historica_inamhi && <div><strong>Lluvia histórica</strong><span>Estación {references.lluvia_historica_inamhi.estacion}</span><small>Periodo {references.lluvia_historica_inamhi.periodo} · distancia {number(references.lluvia_historica_inamhi.distancia_km, 1)} km · {references.lluvia_historica_inamhi.años_con_12_meses} años completos.</small><small>{references.lluvia_historica_inamhi.nota}</small></div>}
+        {data?.kpis?.radiacion_par_estimado != null && <div><strong>Radiación PAR estimada reciente</strong><span>{number(data.kpis.radiacion_par_estimado, 1)} mol/m²/día</span><small>Estimación a partir de radiación solar reciente.</small></div>}
+      </div>
+    </Panel></section>
 
     <SimulationInfoCard isOpen={mostrarModalIa} onClose={()=>setMostrarModalIa(false)} loading={cargandoIa} data={datosIa} />
   </div>;

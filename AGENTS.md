@@ -9,6 +9,7 @@
 ## Modern web guidance
 
 - For web UI work across ZeaSys, consult the GoogleChrome `modern-web-guidance` skill before changing forms, navigation, charts, or responsive behavior. Verify the affected flows in the browser.
+- For visual changes to the four data dashboards, use [Unslop by Damir Sokolovsky](https://github.com/heydamir/unslop) and follow the light and dark parcel panel treatments in `frontend-app/src/assets/parcel-panel.css`.
 
 ## Frontend defaults
 

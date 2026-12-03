@@ -22,7 +22,6 @@ export function WeeklyCropWater({ forecast, today, observation, stale }) {
     </> : <p>Para calcular la semana hacen falta siete fechas seguidas desde hoy con lluvia y ET₀. Vuelve a actualizar el clima.</p>)}
     {stale && <p>Se usa el último pronóstico guardado. Comprueba su fecha antes de planificar labores.</p>}
     <p>El cálculo usa lluvia total y asume cultivo sano y sin estrés. La infiltración, el riego aplicado y el agua almacenada en las raíces requieren información de campo.</p>
-    <a href="https://www.fao.org/4/X0490E/x0490e0b.htm" target="_blank" rel="noreferrer">FAO-56 · tabla 12, maíz de grano</a>
   </details>;
 }
 
@@ -34,10 +33,9 @@ export function ThermalTimeline({ thermal, observation, plan, today }) {
   events.sort((a, b) => a.date.localeCompare(b.date));
   return <details className="climate-water-details"><summary>Desarrollo del maíz por grados-día</summary>
     {thermal ? <><p><strong>{thermal.gdd != null ? number(thermal.gdd) : number(thermal.gdd_parcial)} °C·día {thermal.gdd == null ? 'con cobertura parcial' : 'acumulados'}</strong> · {thermal.dias_validos} de {thermal.dias_esperados} días con temperatura mínima y máxima entre {thermal.inicio} y {thermal.fin}.</p>
-      <p>{thermal.fuente} · malla de {thermal.resolucion} · consulta {thermal.consultado_utc?.slice(0, 10)}. El archivo se consulta con siete días de margen.</p></> :
+      <p>Malla de {thermal.resolucion} · consulta {thermal.consultado_utc?.slice(0, 10)}. El archivo se consulta con siete días de margen.</p></> :
       <p>{plan.kind === 'real_declarada' ? 'Aún no hay datos térmicos de archivo para esta campaña. Revisa las coordenadas, la duración y la fecha de siembra.' : 'Confirma la fecha real de siembra para acumular calor desde ese día.'}</p>}
     {events.length > 0 && <ol>{events.map(item => <li key={item.date + item.label}><time dateTime={item.date}>{item.date}</time> · <strong>{item.label}</strong> · {item.origin}</li>)}</ol>}
-    <p>La media diaria de mínimas y máximas se ajusta con base de 10 °C y techo de 30 °C. Las fechas térmicas ilustran un híbrido de referencia de Kentucky. Falta calibrar esos umbrales para la variedad ecuatoriana de esta parcela.</p>
-    <a href="https://publications.mgcafe.uky.edu/files/agr202.pdf" target="_blank" rel="noreferrer">University of Kentucky · AGR-202, tabla 2</a>
+    <p>La media diaria de mínimas y máximas se ajusta con base de 10 °C y techo de 30 °C. Las fechas térmicas ilustran un híbrido de clima templado. Falta calibrar esos umbrales para la variedad ecuatoriana de esta parcela.</p>
   </details>;
 }

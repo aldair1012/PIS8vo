@@ -36,10 +36,10 @@ test('los documentos consultados conservan la página PDF y descartan referencia
   await page.route('**/backend-api/public/index.php/api/**',r=>r.fulfill({json:{}}));
   await page.route('**/api/auth/yo',r=>r.fulfill({json:{autenticado:true,usuario:{id:987,nombre:'Prueba'}}}));
   await page.route('**/api/parcelas',r=>r.fulfill({json:[{id:1,nombre_parcela:'Prueba',area:1}]}));
-  await page.route('**/api/chat/preguntar',r=>r.fulfill({json:{texto:'Consulta el manual en la página indicada.',fuente_datos:{referencias_consultadas:[{archivo:'iniap-manual-produccion-maiz-2007.pdf',pagina_pdf:7},{archivo:'archivo-ajeno.pdf',pagina_pdf:1},{archivo:'iniap-manual-produccion-maiz-2007.pdf',pagina_pdf:24}]}}}));
+  await page.route('**/api/chat/preguntar',r=>r.fulfill({json:{texto:'Consulta el manual en la página indicada.',fuente_datos:{mostrar_referencias:true,referencias_consultadas:[{archivo:'iniap-manual-produccion-maiz-2007.pdf',pagina_pdf:7},{archivo:'archivo-ajeno.pdf',pagina_pdf:1},{archivo:'iniap-manual-produccion-maiz-2007.pdf',pagina_pdf:24}]}}}));
   await page.goto('/');await waitForWorkspace(page);
   await page.getByRole('button',{name:'Abrir asistente ZeaSys'}).click();
-  await page.getByRole('textbox',{name:'Escribe tu pregunta al asistente'}).fill('Consulta una referencia');
+  await page.getByRole('textbox',{name:'Escribe tu pregunta al asistente'}).fill('¿Qué documentos consultaste?');
   await page.getByRole('button',{name:'Enviar pregunta'}).click();
   await page.getByText('Documentos de apoyo (1)').click();
   await expect(page.locator('.zeasys-chat-sources')).toContainText('2007 · página PDF 7');
@@ -86,7 +86,7 @@ test('el asistente ofrece follow-ups contextuales y permite marcar la respuesta 
   await expect(page.getByText('El rendimiento proyectado es favorable')).toBeVisible();
   await expect(page.getByRole('button', { name: '¿Cuántas toneladas estima mi simulación para este lote?' })).toBeVisible();
   await expect(page.getByRole('button', { name: '¿Cómo cambian los escenarios climáticos de mi simulación?' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ver fuente' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ver fuente' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Marcar útil' }).click();
   await expect(page.getByRole('button', { name: 'Útil' })).toHaveAttribute('aria-pressed', 'true');
 });

@@ -25,7 +25,7 @@ final class GeminiDirecto
     {
         // Solo estas definiciones independientes pueden reutilizarse sin contexto ni historial.
         $normalizada = mb_strtolower(trim($pregunta));
-        $temaRegion = $this->temaRegional($normalizada);
+        $temaRegion = GeminiFlowise::solicitaFuentes($pregunta) ? null : $this->temaRegional($normalizada);
         $general = $temaRegion !== null || in_array($normalizada, [
             '¿qué diferencia hay entre humedad del aire y del suelo?', '¿qué es el ph del suelo?', '¿qué significa mm de lluvia?',
         ], true);
@@ -71,7 +71,7 @@ final class GeminiDirecto
     {
         $regiones = 'ecuador|costa|sierra|litoral|azuay|bolívar|cañar|carchi|chimborazo|cotopaxi|el oro|esmeraldas|galápagos|guayas|imbabura|loja|los ríos|manabí|morona santiago|napo|orellana|pastaza|pichincha|santa elena|santo domingo de los tsáchilas|sucumbíos|tungurahua|zamora chinchipe';
         $patron = '/^¿?(?:(?:busca|consulta|investiga|cuál es el|qué) )?(?:el |las )?(precio|alertas|plagas) (?:actual(?:es)? )?(?:del? )?maíz en (?:la |el )?(' . $regiones . ')(?: hoy)?[.?!]?$/u';
-        return preg_match($patron, $pregunta, $partes) ? "Consulta fuentes públicas actuales sobre {$partes[1]} de maíz en {$partes[2]}, Ecuador. Indica fecha y fuente." : null;
+        return preg_match($patron, $pregunta, $partes) ? "Investiga la información pública actual sobre {$partes[1]} de maíz en {$partes[2]}, Ecuador. Indica la fecha." : null;
     }
 
     private function generar(array $payload, ?callable $emitir): array
